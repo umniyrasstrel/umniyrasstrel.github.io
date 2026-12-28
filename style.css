@@ -208,6 +208,10 @@ dialog h2 + p, .options + .hint { margin-top: 16px; }
 /* Плитки соцсетей по две в ряд. Если их нечётное число, последняя займёт всю строку */
 #share-box .options { display: flex; flex-wrap: wrap; }
 #share-box .options > * { flex: 1 1 calc(50% - 8px); }
+/* Верх окна: слева слова, справа QR-код. Он 29 клеток в ширину, поэтому размер кратный 29: 116, 145, 174 */
+.invite { display: grid; grid-template: auto 1fr / minmax(0, 1fr) 116px; column-gap: 12px; }
+.invite h2 { padding: 0; }
+.invite svg { grid-area: 1 / 2 / 3; width: 116px; height: 116px; margin-top: 16px; }
 /* Строка со ссылкой: синие линии сверху и снизу */
 #copy-link { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 24px; padding: 14px 0; border: solid var(--teal); border-width: 2px 0; text-align: left; }
 #copy-link:hover, #copy-link span, #copy-link svg { color: var(--teal); }

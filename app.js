@@ -400,11 +400,11 @@ async function makeCard(party) {
   // Ждём шрифты для всех букв карточки, но не дольше 4 секунд
   const fonts = [900, 700, 400].map((w) => `${w} 60px "Golos Text"`).map((f) => document.fonts.load(f, 'Абв abc 123 №«' + person.name + person.city));
   await Promise.race([Promise.allSettled(fonts), wait(4000)]);
-  const pictures = await Promise.all([emblem('logo'), emblem('p-' + party.id)]);
+  const pictures = await Promise.all([emblem('logo'), emblem('qr'), emblem('p-' + party.id)]);
   try { return await drawCard(party, pictures, photo); } catch { return drawCard(party, pictures, null); } // странное фото не должно всё сломать
 }
 
-function drawCard(party, [logo, badge], face) {
+function drawCard(party, [logo, qr, badge], face) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
@@ -435,7 +435,7 @@ function drawCard(party, [logo, badge], face) {
   text(dateText(late ? now() : DAY), 1020, top, 34, dark, { align: 'right' });
   notes.forEach((note, i) => text(note, 1020, top + 45 * (i + 1), 30, dark, { weight: 400, align: 'right' }));
 
-  rect('#fff', 60, 215, 960, 965);
+  rect('#fff', 60, 215, 960, 945);
 
   // Фото чёрно-белое с лёгкой синевой. Сделать синее или бледнее: поменять .2 (от 0 до 1)
   const [x, y, w, h] = [110, 265, 400, 500];
@@ -481,14 +481,19 @@ function drawCard(party, [logo, badge], face) {
   text('Итог', 670, 699, 28, grey, { weight: 400, max: 300 });
   text('Расстрел', 670, 745, 44, red, { max: 300 });
 
-  text('Я против расстрела,', 110, 910, 100, '#000', { max: 860 });
-  text('поэтому иду', 110, 1020, 86, red, { max: 860 });
-  text('на расстрел', 110, 1118, 86, red, { max: 860 });
+  text('Я против расстрела,', 110, 892, 100, '#000', { max: 860 });
+  text('поэтому иду', 110, 1002, 86, red, { max: 860 });
+  text('на расстрел', 110, 1100, 86, red, { max: 860 });
 
   // Низ: куда идти за своей карточкой
-  rect('#006a8c', 0, 1215, 1080, 135);
-  text('А вас кто поведёт на расстрел?', 60, 1264, 30, '#dff1f8', { weight: 400, max: 960 });
-  text(SITE.replace(/^https:\/\/|\/$/g, ''), 60, 1322, 52, '#fff', { max: 960 });
+  rect('#006a8c', 0, 1195, 1080, 155);
+  text('А вас кто поведёт на расстрел?', 60, 1254, 30, '#dff1f8', { weight: 400, max: 960 });
+  text(SITE.replace(/^https:\/\/|\/$/g, ''), 60, 1312, 52, '#fff', { max: 780 });
+
+  // QR-код сайта на белой плашке: 29 клеток по 4 точки. Меняете размер — берите кратный 29, иначе края размажутся
+  rect('#fff', 888, 1206, 132, 132);
+  c.drawImage(qr, 896, 1214, 116, 116);
+  c.drawImage(logo, 943, 1260, 22, 24);
 
   return new Promise((ok, fail) => canvas.toBlob((blob) => (blob ? ok(blob) : fail()), 'image/png'));
 }
