@@ -4,7 +4,7 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 rmSync('dist', { recursive: true, force: true });
-for (const item of ['img', 'fonts', 'favicon.ico']) cpSync(item, 'dist/' + item, { recursive: true });
+for (const item of ['img', 'fonts', 'favicon.ico', 'google7949f13539737c35.html']) cpSync(item, 'dist/' + item, { recursive: true });
 
 // HTML: убираем комментарии, переносы и отступы. Пробелы между словами остаются
 const html = readFileSync('index.html', 'utf8');
