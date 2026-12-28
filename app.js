@@ -139,7 +139,7 @@ const KEY = '/umr-2027-k4x/' + (isLive ? 'live' : 'demo');
 async function counter(action, id, tries = 1) { // 'get' — узнать, 'hit' — прибавить 1
   const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, { cache: 'no-store', signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000) });
   if (res.status === 404) return 0; // за эту партию ещё никто не голосовал
-  if (res.status === 429 && tries > 1) { // не больше 30 запросов за 10 секунд с одного адреса, а через один VPN сидят многие
+  if (res.status === 429 && tries > 1) { // запас запросов с этого адреса кончился, вернётся через 10 секунд
     await wait(10000);
     return counter(action, id, tries - 1);
   }
@@ -185,8 +185,9 @@ function vote(id) {
   return (sending = sending.then(sendVotes));
 }
 
-// Живой счётчик: раз в 10 секунд спрашиваем сразу все партии, и цифры на сайте меняются разом.
-// Это 6 запросов, а сервис разрешает 30 за 10 секунд с одного адреса. Запас нужен для голосов и для тех, кто сидит через один VPN
+// Живой счётчик: раз в 15 секунд спрашиваем сразу все партии, и цифры на сайте меняются разом.
+// Сервис даёт одному адресу 30 запросов, а новые 30 только после 10 секунд тишины. Поэтому все открытые страницы спрашивают
+// в одно время, в :00, :15, :30 и :45 секунд. Потом телефон, компьютер и соседи по VPN вместе молчат, и запас возвращается
 let timer;
 async function refresh() {
   if (!document.hidden) { // вкладка спрятана — не спрашиваем
@@ -197,7 +198,7 @@ async function refresh() {
     if (total === null) $('count').textContent = 'столько голосов, что не сосчитать'; // счётчик не ответил
   }
   clearTimeout(timer);
-  timer = setTimeout(refresh, 10000);
+  timer = setTimeout(refresh, 15000 - Date.now() % 15000);
 }
 refresh();
 document.addEventListener('visibilitychange', refresh); // вернулись на вкладку — сразу свежие цифры
