@@ -226,20 +226,45 @@ document.querySelectorAll('[data-share]').forEach((a) => {
   a.rel = 'noopener noreferrer';
 });
 
-// На телефоне открываем системное окно «Поделиться», на компьютере — своё
-async function share(data, withCard) {
-  if (isTouch && navigator.share && (!data.files || navigator.canShare?.(data))) {
-    try { return await navigator.share(data); } catch (e) { if (e.name === 'AbortError') return; }
-  }
+// Наше окно со списком соцсетей. Если карточка уже есть, предлагаем и картинку
+function openShare() {
   document.querySelectorAll('[data-share]').forEach((a) => {
     a.href = a.dataset.share.replace('{url}', encodeURIComponent(SITE)).replace('{text}', encodeURIComponent(shareText));
   });
-  $('copy-image').hidden = !withCard;
-  $('share-box').querySelector('.hint').hidden = !withCard;
+  $('share-app').hidden = !isTouch || !navigator.share;
+  $('share-app').querySelector('span').textContent = card ? 'Отправить картинку' : 'Отправить ссылку';
+  $('copy-image').hidden = !card;
+  $('share-box').querySelector('.hint').hidden = !card;
   $('share-box').showModal();
 }
-$('send').onclick = () => share({ files: [new File([card], 'umny-rasstrel.png', { type: 'image/png' })], text: shareText + ' ' + SITE }, true);
-$('share-site').onclick = () => share({ title: 'Умный расстрел', text: shareText, url: SITE }, false);
+$('send').onclick = openShare;
+$('share-site').onclick = openShare;
+
+// Окно самого телефона со всеми приложениями. Вернёт false, если телефон так не умеет
+async function phoneShare(data) {
+  if (!isTouch || !navigator.share || (data.files && !navigator.canShare?.(data))) return false;
+  try { await navigator.share(data); } catch (e) { return e.name === 'AbortError'; } // человек передумал, это не ошибка
+  return true;
+}
+const cardFile = () => new File([card], 'umny-rasstrel.png', { type: 'image/png' });
+$('share-app').onclick = async () => {
+  if (card && await phoneShare({ files: [cardFile()], text: shareText + ' ' + SITE })) return;
+  phoneShare({ title: 'Умный расстрел', text: shareText, url: SITE });
+};
+
+// Тикток и Инстаграм берут только картинку. На телефоне их выбирают в окне телефона, на компьютере картинка скачивается
+document.querySelectorAll('[data-picture]').forEach((el) => {
+  el.onclick = async () => {
+    if (!card) {
+      $('share-box').close();
+      $('reg').scrollIntoView();
+      return toast('Туда нужна картинка. Сначала сделайте свою карточку.');
+    }
+    if (await phoneShare({ files: [cardFile()] })) return;
+    download();
+    toast(el.dataset.picture);
+  };
+});
 
 function download() {
   const a = document.createElement('a');

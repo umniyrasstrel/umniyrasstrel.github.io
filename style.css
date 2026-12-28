@@ -187,6 +187,8 @@ dialog p { margin-top: 12px; }
 .options span { font-weight: 400; }
 .options b { display: block; font-size: 16px; line-height: 22px; }
 .options svg.brand { color: #000; }
+#copy-image[hidden] + * { grid-column: 1 / -1; }
+#share-app { width: 100%; margin-top: 20px; }
 .options.donate { grid-template-columns: 1fr; }
 .donate svg { width: 30px; height: 30px; }
 .socials > * { color: #fff; background: #000; }
