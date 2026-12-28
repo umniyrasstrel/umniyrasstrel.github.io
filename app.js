@@ -33,6 +33,10 @@ const store = {
 };
 const plural = (n, one, few, many) => `${format(n)} ${{ one, few }[new Intl.PluralRules('ru').select(n)] || many}`; // 1 голос, 2 голоса, 5 голосов
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+// Вставляет HTML. Браузер разрешает это только здесь (trusted-types в index.html), поэтому чужой код в страницу не вставится.
+// Давать сюда только свои тексты, а то, что написал посетитель, показывать через textContent
+const trusted = window.trustedTypes?.createPolicy('site', { createHTML: (html) => html });
+const setHTML = (el, html) => { el.innerHTML = trusted ? trusted.createHTML(html) : html; };
 
 // Мягко меняет надпись: новое чуть опускается сверху и проявляется, старое уходит вниз и тает (стили .soft).
 // Поменялось только число — двигаются лишь те цифры, что стали другими. Началась другая фраза — она меняется целиком
@@ -48,7 +52,7 @@ function setText(el, text) {
     const prev = was[i++] ?? '';
     return whole || prev === digit ? `<i>${digit}</i>` : soft(digit, prev);
   })}</span>`);
-  el.innerHTML = whole ? soft(html, old, ' all') : html;
+  setHTML(el, whole ? soft(html, old, ' all') : html);
 }
 
 let toastTimer;
@@ -98,10 +102,10 @@ function tick() {
 tick();
 
 // ---------- Раздел «Партий много, а стенка одна» ----------
-$('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
+setHTML($('flow-list'), PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join(''));
 const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
-$('flow-lines').innerHTML = `<svg viewBox="0 0 100 ${flowHeight}" height="${flowHeight}" preserveAspectRatio="none">${
-  PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('')}</svg>`;
+setHTML($('flow-lines'), `<svg viewBox="0 0 100 ${flowHeight}" height="${flowHeight}" preserveAspectRatio="none">${
+  PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('')}</svg>`);
 
 // Кто-то проголосовал: «+1» летит по линии от партии к «Единой Стенке». Если раздела не видно, ждёт, пока до него долистают
 const waiting = new Map(); // партия → сколько её голосов ещё не улетело
@@ -247,9 +251,9 @@ $('photo').onchange = async (e) => {
 // У одного города всегда один и тот же округ (всего их 225, как в Госдуме)
 const districtOf = (city) => [...city.toLowerCase()].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7) % 225 + 1;
 
-$('rows').innerHTML = `
+setHTML($('rows'), `
   <div class="row out">${icon('p-er')}<span><b>«Единая Стенка»</b>Расстреливают нас уже больше двадцати лет</span></div>
-  ${PARTIES.map((p) => `<label class="row">${icon('p-' + p.id)}<span><b>${p.name}</b>${p.says}</span><input type="radio" name="party" value="${p.id}" required></label>`).join('')}`;
+  ${PARTIES.map((p) => `<label class="row">${icon('p-' + p.id)}<span><b>${p.name}</b>${p.says}</span><input type="radio" name="party" value="${p.id}" required></label>`).join('')}`);
 document.querySelector('.row.out').onclick = () => toast('За этих нельзя, мы же против!');
 
 $('form').onsubmit = (e) => {
@@ -282,7 +286,7 @@ $('ballot').onsubmit = async (e) => {
   await ready;
   $('choice').textContent = party.name;
   shareText = `Я за ${party.name}${late ? '. Расстрел вроде уже прошёл, а меня всё равно ведут' : ', но на расстрел всё равно ведут'}. А вас кто поведёт?`;
-  $('trace').innerHTML = trace(party).map(([pic, text], i) => `<li style="animation-delay:${i * 0.7}s">${icon(pic)}<span>${text}</span></li>`).join('');
+  setHTML($('trace'), trace(party).map(([pic, text], i) => `<li style="animation-delay:${i * 0.7}s">${icon(pic)}<span>${text}</span></li>`).join(''));
   step('done');
 };
 $('again').onclick = () => step('form');
@@ -290,16 +294,19 @@ $('again').onclick = () => step('form');
 // ---------- Скачать и поделиться ----------
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
-document.querySelectorAll('[data-share]').forEach((a) => {
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-});
+// Вписывает в ссылки соцсетей адрес сайта и текст. Сразу, чтобы ссылки видели поисковики, и заново, когда человек выбрал партию
+function fillShareLinks() {
+  document.querySelectorAll('[data-share]').forEach((a) => {
+    a.href = a.dataset.share.replace('{url}', encodeURIComponent(SITE)).replace('{text}', encodeURIComponent(shareText));
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  });
+}
+fillShareLinks();
 
 // Наше окно со списком соцсетей. Если карточка уже есть, предлагаем и картинку
 function openShare() {
-  document.querySelectorAll('[data-share]').forEach((a) => {
-    a.href = a.dataset.share.replace('{url}', encodeURIComponent(SITE)).replace('{text}', encodeURIComponent(shareText));
-  });
+  fillShareLinks();
   $('share-app').hidden = !isTouch || !navigator.share; // «Другие приложения» есть только на телефоне
   $('copy-image').hidden = !card;
   $('share-box').querySelector('.hint').hidden = !card;
@@ -381,8 +388,8 @@ const emblem = (id) => {
 };
 
 async function makeCard(party) {
-  // Ждём шрифты (кириллицу и цифры), но не дольше 4 секунд
-  const fonts = [900, 700, 400].map((w) => `${w} 60px "Golos Text"`).map((f) => document.fonts.load(f, 'Абв abc 123 №«'));
+  // Ждём шрифты для всех букв карточки, но не дольше 4 секунд
+  const fonts = [900, 700, 400].map((w) => `${w} 60px "Golos Text"`).map((f) => document.fonts.load(f, 'Абв abc 123 №«' + person.name + person.city));
   await Promise.race([Promise.allSettled(fonts), wait(4000)]);
   const pictures = await Promise.all([emblem('logo'), emblem('p-' + party.id)]);
   try { return await drawCard(party, pictures, photo); } catch { return drawCard(party, pictures, null); } // странное фото не должно всё сломать

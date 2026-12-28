@@ -80,8 +80,9 @@ python -m http.server 8127
 | Остальные тексты и плакаты | `index.html` |
 | Цвета | начало `style.css` |
 | Логотипы и картинки | папка `img` |
+| Рассказ о сайте для ИИ-поисковиков | `llms.txt` |
 
-После каждой отправки на GitHub сайт сам сжимается (`build.mjs`) и выкладывается. Готовая сжатая версия лежит в [релизах](https://github.com/umniyrasstrel/umniyrasstrel.github.io/releases).
+После каждой отправки на GitHub сайт сам сжимается в одну страницу (`build.mjs`) и выкладывается. Готовая сжатая версия лежит в [релизах](https://github.com/umniyrasstrel/umniyrasstrel.github.io/releases).
 
 Голоса считает [Abacus](https://abacus.jasoncameron.dev): у каждой партии свой счётчик, а общая цифра складывается из них. Голосовать можно сколько угодно раз, цифры на сайте обновляются сами. Видят их все, а кто за кого голосовал, не вижу даже я. Заходы на сайт считает [GoatCounter](https://www.goatcounter.com), их вижу только я.
 
