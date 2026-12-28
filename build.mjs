@@ -4,7 +4,10 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 rmSync('dist', { recursive: true, force: true });
-for (const item of ['img', 'fonts', 'favicon.ico', 'google7949f13539737c35.html']) cpSync(item, 'dist/' + item, { recursive: true });
+for (const item of ['img', 'fonts', 'favicon.ico', 'robots.txt', 'google7949f13539737c35.html', '27ef405f96c17f7174ecd344bc84aa1c.txt']) cpSync(item, 'dist/' + item, { recursive: true });
+
+// Карта сайта для поисковиков: ставим сегодняшнюю дату
+writeFileSync('dist/sitemap.xml', readFileSync('sitemap.xml', 'utf8').replace(/\d{4}-\d\d-\d\d/, new Date().toISOString().slice(0, 10)));
 
 // HTML: убираем комментарии, переносы и отступы. Пробелы между словами остаются
 const html = readFileSync('index.html', 'utf8');

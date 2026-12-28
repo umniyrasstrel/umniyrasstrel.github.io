@@ -23,3 +23,7 @@ jobs:
           path: dist
       - uses: actions/deploy-pages@v5
         id: pages
+      # Говорим Яндексу, Bing и другим поисковикам, что сайт обновился (IndexNow). Ключ лежит на сайте в файле с таким же именем.
+      # Google этого не умеет, он смотрит sitemap.xml сам
+      - name: Сообщить поисковикам
+        run: curl -sS -m 20 "https://yandex.com/indexnow?url=https%3A%2F%2Fumniyrasstrel.github.io%2F&key=27ef405f96c17f7174ecd344bc84aa1c" || true

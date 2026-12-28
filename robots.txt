@@ -1,0 +1,5 @@
+# Поисковикам можно смотреть весь сайт
+User-agent: *
+Allow: /
+
+Sitemap: https://umniyrasstrel.github.io/sitemap.xml
