@@ -1,0 +1,363 @@
+// ---------- Партии и тексты, которые удобно менять ----------
+// id совпадает с эмблемой p-… в index.html, first — своя первая фраза, пока «считаем» голос (необязательно)
+const PARTIES = [
+  { id: 'kpss', name: '«Серп и Патрон»',       says: 'Расстреляют всех поровну и бесплатно, как при Союзе', first: '«Серп и Патрон»? Ну, зажимайте нос…' },
+  { id: 'ldpr', name: '«ЛДПли!»',               says: 'Негодяи! Всех к стенке! Однозначно!' },
+  { id: 'yabl', name: '«В Яблочко»',            says: 'Тридцать лет против расстрела. Кому надо, те в курсе', first: 'Секунду, согласуем ваш выбор где надо…' },
+  { id: 'new',  name: '«Новые пули»',           says: 'Тот же расстрел, только через приложение и с кешбэком' },
+  { id: 'sr',   name: '«Справедливый расстрел»', says: 'Начнут с богатых, но дойдут до всех' },
+  { id: 'svet', name: '«Светлое Милосердие»',   says: 'Скажите спасибо, что раньше не расстреляли', first: 'Спасибо, что вообще разрешили выбирать…' },
+];
+const steps = (party) => [
+  party.first || 'Выбор хороший, но они же не пройдут…',
+  party.id === 'kpss' ? 'Голос принят, товарищ…' : 'Отдадим ваш голос «Серпу и Патрону», у них шансов больше…',
+  '«Серп и Патрон» немного поспорил и согласился с «Единой Стенкой»…',
+];
+// Путь голоса: эмблема и подпись
+const trace = (party) => [
+  [`p-${party.id}`, `Ваш голос за ${party.name}`],
+  ...(party.id === 'kpss' ? [] : [['p-kpss', 'Мы отдали голос «Серпу и Патрону»']]),
+  ['p-er', 'Они отдали его «Единой Стенке»'],
+  ['logo', 'Вас ведут на расстрел'],
+];
+const SITE = 'https://umniyrasstrel.github.io/'; // адрес для карточки и репостов
+let shareText = 'Я против расстрела, поэтому иду на расстрел. А вас кто поведёт?';
+
+// ---------- Мелкие помощники ----------
+const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const format = (n) => n.toLocaleString('ru-RU'); // 7459 → 7 459, пробел неразрывный
+const store = {
+  get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, value); } catch {} },
+};
+const plural = (n, one, few, many) => `${format(n)} ${{ one, few }[new Intl.PluralRules('ru').select(n)] || many}`; // 1 голос, 2 голоса, 5 голосов
+const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+
+let toastTimer;
+function toast(text) {
+  const box = $('toast');
+  box.textContent = text;
+  if (box.showPopover) { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); } // поверх открытых окон
+  box.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('on'), 5000);
+}
+document.querySelectorAll('[data-toast]').forEach((el) => { el.onclick = () => toast(el.dataset.toast); });
+
+const isLocal = ['', 'localhost', '127.0.0.1'].includes(location.hostname); // сайт открыт на своём компьютере
+
+// ---------- День расстрела ----------
+// До этого дня идёт обратный отсчёт, после него сайт сам включает режим «вы опоздали» и работает дальше.
+// Посмотреть заранее на своём компьютере: http://localhost:8127/?date=2027-03-15
+const DAY = new Date(2027, 0, 1); // месяцы считаются с нуля: 0 — январь
+const testDate = isLocal && new URLSearchParams(location.search).get('date');
+const now = testDate ? new Date(testDate + 'T12:00') : new Date();
+const dateText = (d) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '').replace(' ', ' ');
+const daysLeft = Math.round((DAY - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+const late = daysLeft < 0;
+
+$('when').textContent = late ? `Вы опоздали на ${plural(-daysLeft, 'день', 'дня', 'дней')}` : `${dateText(DAY)} — единый день расстрела`;
+$('when-note').textContent = late ? `Общий расстрел был ${dateText(DAY)}. Но вы не переживайте, опоздавших тоже расстреливают, в любой день.`
+  : daysLeft ? `До расстрела ${plural(daysLeft, 'день', 'дня', 'дней')}, постарайтесь не опаздывать.` : 'Это уже сегодня. Берите паспорт и подходите.';
+if (late) {
+  $('hurry').textContent = 'место у стенки найдётся';
+  $('when-smart').textContent = 'Когда удобно';
+}
+
+// ---------- Общий счётчик (бесплатный сервис Abacus, видят все) ----------
+// На своём компьютере считает отдельно, чтобы тесты не портили настоящую цифру.
+const KEY = '/umr-2027-k4x/' + (isLocal ? 'demo' : 'live');
+
+async function counter(action, name = '', tries = 3) { // 'get' — узнать, 'hit' — прибавить 1
+  const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}${name && '-' + name}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+  if (res.status === 404) return 0; // ещё никто не записался
+  if (res.status === 429 && tries > 1) { // не больше 30 запросов за 10 секунд с одного адреса, а через один VPN сидят многие
+    await wait(10000);
+    return counter(action, name, tries - 1);
+  }
+  if (!res.ok) throw new Error('Счётчик: ' + res.status);
+  return (await res.json()).value;
+}
+let total = null;
+function showTotal(n) {
+  total = Math.max(n, total || 0);
+  $('count').textContent = plural(total, 'человек', 'человека', 'человек');
+  if (total) $('sum').textContent = `${plural(total, 'голос', 'голоса', 'голосов')} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`;
+}
+const refreshTotal = () => counter('get').then(showTotal).catch(() => { if (total === null) $('count').textContent = 'все'; });
+const showParty = (id, n) => { $('n-' + id).textContent = plural(n, 'голос', 'голоса', 'голосов'); };
+const refreshParty = (id) => counter('get', id).then((n) => showParty(id, n)).catch(() => {});
+refreshTotal();
+setInterval(() => { if (!document.hidden) refreshTotal(); }, 60000);
+
+// Один браузер считается один раз, даже если переделать карточку.
+// Если счётчик не ответил, голос отправится при следующем заходе на сайт.
+async function register(partyId) {
+  const vote = store.get('vote' + KEY) || partyId; // считается только первый выбор
+  if (!vote) return;
+  store.set('vote' + KEY, vote);
+  for (const name of ['', vote]) { // сначала общий счётчик, потом счётчик партии
+    const sent = `sent${KEY}-${name}`;
+    if (store.get(sent)) continue;
+    const n = await counter('hit', name).catch(() => 0);
+    if (!n) continue;
+    store.set(sent, 1);
+    if (name) showParty(name, n); else showTotal(n);
+  }
+}
+
+// ---------- Раздел «Партий много, а стенка одна» ----------
+$('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
+const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
+$('flow-lines').setAttribute('viewBox', `0 0 100 ${flowHeight}`);
+$('flow-lines').style.height = flowHeight + 'px';
+$('flow-lines').innerHTML = PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('');
+new IntersectionObserver((entries, observer) => { // цифры загружаем, только когда до них долистали
+  if (!entries[0].isIntersecting) return;
+  observer.disconnect();
+  PARTIES.forEach((p) => refreshParty(p.id));
+}, { rootMargin: '300px' }).observe($('parties'));
+register(); // досылаем голос, если в прошлый раз не получилось
+
+// ---------- Анкета по шагам ----------
+let photo = null;
+let person = {};
+let card = null; // готовая картинка (Blob)
+
+function step(id) {
+  for (const s of ['form', 'ballot', 'thinking', 'done']) $(s).hidden = s !== id;
+  $('reg').scrollIntoView();
+  $(id).querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
+}
+const loadImage = (src) => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => (img.naturalWidth ? ok(img) : fail());
+  img.onerror = fail;
+  img.src = src;
+});
+$('photo').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    if (photo) URL.revokeObjectURL(photo.src);
+    photo = img;
+    $('photo-box').style.backgroundImage = `url(${url})`;
+    $('photo-box').classList.add('filled');
+  } catch {
+    URL.revokeObjectURL(url);
+    toast('Не получилось открыть фото. Попробуйте JPG или PNG.');
+  }
+  e.target.value = ''; // чтобы можно было выбрать тот же файл ещё раз
+};
+
+// У одного города всегда один и тот же округ (всего их 225, как в Госдуме)
+const districtOf = (city) => [...city.toLowerCase()].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7) % 225 + 1;
+
+$('rows').innerHTML = `
+  <div class="row out">${icon('p-er')}<span><b>«Единая Стенка»</b>Расстреливают нас уже больше двадцати лет</span></div>
+  ${PARTIES.map((p) => `<label class="row">${icon('p-' + p.id)}<span><b>${p.name}</b>${p.says}</span><input type="radio" name="party" value="${p.id}" required></label>`).join('')}`;
+document.querySelector('.row.out').onclick = () => toast('За этих нельзя, мы же против!');
+
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('name').value.trim().replace(/\s+/g, ' ');
+  const city = $('city').value.trim();
+  if (!name || !city) return toast('Напишите имя и город, а то расстрел получится неумный.');
+  person = { name, city, district: districtOf(city) };
+  $('district').textContent = person.district;
+  step('ballot');
+};
+
+$('ballot').onsubmit = async (e) => {
+  e.preventDefault();
+  const party = PARTIES.find((p) => p.id === e.target.party.value);
+  const [title, bar] = [$('thinking').querySelector('h2'), $('thinking').querySelector('i')];
+  title.textContent = '';
+  bar.style.width = 0;
+  step('thinking');
+
+  // Сначала счётчик (ждём не дольше 3 секунд), чтобы на картинке была свежая цифра
+  const ready = Promise.race([register(party.id), wait(3000)]).then(() => makeCard(party));
+  const texts = steps(party);
+  for (const [i, text] of texts.entries()) {
+    title.textContent = text;
+    await wait(50);
+    bar.style.width = ((i + 1) / texts.length) * 100 + '%';
+    await wait(1600);
+  }
+  card = await ready;
+  if ($('result').src) URL.revokeObjectURL($('result').src);
+  $('result').src = URL.createObjectURL(card);
+  $('choice').textContent = party.name;
+  shareText = `Я за ${party.name}${late ? '. Расстрел вроде уже прошёл, а меня всё равно ведут' : ', но на расстрел всё равно ведут'}. А вас кто поведёт?`;
+  $('trace').innerHTML = trace(party).map(([pic, text], i) => `<li style="animation-delay:${i * 0.7}s">${icon(pic)}<span>${text}</span></li>`).join('');
+  step('done');
+};
+$('again').onclick = () => step('form');
+
+// ---------- Скачать и поделиться ----------
+const isTouch = matchMedia('(pointer: coarse)').matches;
+
+document.querySelectorAll('[data-share]').forEach((a) => {
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+});
+
+// На телефоне открываем системное окно «Поделиться», на компьютере — своё
+async function share(data, withCard) {
+  if (isTouch && navigator.share && (!data.files || navigator.canShare?.(data))) {
+    try { return await navigator.share(data); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  document.querySelectorAll('[data-share]').forEach((a) => {
+    a.href = a.dataset.share.replace('{url}', encodeURIComponent(SITE)).replace('{text}', encodeURIComponent(shareText));
+  });
+  $('copy-image').hidden = !withCard;
+  $('share-box').querySelector('.hint').hidden = !withCard;
+  $('share-box').showModal();
+}
+$('send').onclick = () => share({ files: [new File([card], 'umny-rasstrel.png', { type: 'image/png' })], text: shareText + ' ' + SITE }, true);
+$('share-site').onclick = () => share({ title: 'Умный расстрел', text: shareText, url: SITE }, false);
+
+function download() {
+  const a = document.createElement('a');
+  a.href = $('result').src;
+  a.download = 'umny-rasstrel.png';
+  a.click();
+}
+$('save').onclick = download;
+$('copy-image').onclick = async () => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': card })]);
+    toast('Картинка скопирована. Вставьте её в пост или чат.');
+  } catch { download(); toast('Скопировать не вышло, поэтому картинка скачана.'); }
+};
+$('copy-link').onclick = async () => {
+  try { await navigator.clipboard.writeText(SITE); toast('Ссылка скопирована.'); } catch { toast(SITE); }
+};
+
+// ---------- Окна ----------
+document.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => $(el.dataset.open).showModal(); });
+document.querySelectorAll('dialog').forEach((box) => {
+  box.onclick = (e) => { if (e.target === box || e.target.closest('.close')) box.close(); };
+});
+
+// ---------- Онлайн-расстрел ----------
+$('online').onclick = async () => {
+  $('online').disabled = true;
+  $('results-text').textContent = 'Онлайн-голоса немного задерживаются, подождите…';
+  await wait(2000);
+  const [no, yes] = document.querySelectorAll('.vote');
+  for (const [row, value] of [[no, '0%'], [yes, '100%']]) {
+    row.querySelector('b').textContent = value;
+    row.querySelector('i').style.width = value;
+  }
+  $('results-text').textContent = 'Онлайн-голоса досчитали. Мы всё равно молодцы, в следующий раз точно получится.';
+  $('stamp').hidden = false;
+  $('online').hidden = true;
+};
+
+// ---------- Картинка 1080×1350 ----------
+// Превращает эмблему из index.html в картинку для canvas
+const emblem = (id) => {
+  const symbol = $(id);
+  const [, , w, h] = symbol.getAttribute('viewBox').split(' ');
+  return loadImage('data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${symbol.getAttribute('viewBox')}" width="${w * 4}" height="${h * 4}">${symbol.innerHTML}</svg>`));
+};
+
+async function makeCard(party) {
+  // Ждём шрифты (кириллицу и цифры), но не дольше 4 секунд
+  const fonts = [900, 700, 400].map((w) => `${w} 60px "Golos Text"`).map((f) => document.fonts.load(f, 'Абв abc 123 №«'));
+  await Promise.race([Promise.allSettled(fonts), wait(4000)]);
+  const pictures = await Promise.all([emblem('logo'), emblem('p-' + party.id)]);
+  try { return await drawCard(party, pictures, photo); } catch { return drawCard(party, pictures, null); } // странное фото не должно всё сломать
+}
+
+function drawCard(party, [logo, badge], face) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const c = canvas.getContext('2d');
+  const rect = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  // Пишет строку и уменьшает шрифт, если она не влезает в max
+  const text = (str, x, y, size, color, { weight = 700, max = 415, align = 'left' } = {}) => {
+    const setSize = (s) => { c.font = `${weight} ${s}px "Golos Text", Arial, sans-serif`; };
+    setSize(size);
+    const width = c.measureText(str).width;
+    if (width > max) setSize(size * max / width);
+    c.fillStyle = color;
+    c.textAlign = align;
+    c.fillText(str, x, y);
+  };
+  const [dark, grey, red] = ['#12384a', '#5b6b73', '#d4401c'];
+
+  // Верх: логотип и дата
+  rect('#88d0e7', 0, 0, 1080, 1350);
+  c.drawImage(logo, 56, 46, 122, 132);
+  c.save();
+  c.transform(1, 0, -0.16, 1, 0, 0);
+  text('Умный', 218, 108, 58, '#0080a8', { weight: 900 });
+  text('расстрел', 218, 155, 58, '#0080a8', { weight: 900 });
+  c.restore();
+  text(dateText(late ? now : DAY), 1020, 105, 34, dark, { align: 'right' });
+  const note = late ? 'расстрел для опоздавших' : total ? `нас уже ${format(total)}` : '';
+  text(note, 1020, 150, 30, dark, { weight: 400, align: 'right' });
+
+  rect('#fff', 60, 215, 960, 965);
+
+  // Фото в синих тонах
+  const [x, y, w, h] = [110, 265, 400, 500];
+  rect('#4a88a8', x, y, w, h);
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  if (face) {
+    const k = Math.max(w / face.naturalWidth, h / face.naturalHeight);
+    const [fw, fh] = [face.naturalWidth * k, face.naturalHeight * k];
+    c.drawImage(face, x + (w - fw) / 2, y + (h - fh) * 0.3, fw, fh); // чуть выше центра: там обычно лицо
+    for (const [mode, color] of [['saturation', '#808080'], ['multiply', '#b5e0ef'], ['lighten', '#1d4f6e']]) {
+      c.globalCompositeOperation = mode;
+      rect(color, x, y, w, h);
+    }
+  } else {
+    c.fillStyle = '#b5e0ef';
+    c.beginPath();
+    c.ellipse(x + w / 2, y + 200, 88, 110, 0, 0, 7);
+    c.ellipse(x + w / 2, y + h + 25, 170, 165, 0, 0, 7);
+    c.fill();
+  }
+  c.restore();
+
+  // Справа от фото: кто, за кого и чем кончилось
+  const twoLines = (str) => { const [first, ...rest] = str.split(' '); return [first, rest.join(' ')]; };
+  const [first, last] = twoLines(person.name);
+  text(first, 555, 306, 50, '#000');
+  text(last, 555, 362, 50, '#000');
+  const under = last ? 412 : 356; // город поднимается, если фамилии нет
+  text(person.city, 555, under, 30, grey, { weight: 400 });
+  text(`Округ № ${person.district}`, 555, under + 38, 30, grey, { weight: 400 });
+
+  rect('#dfe8ec', 555, 478, 415, 2);
+  c.drawImage(badge, 555, 508, 92, 92);
+  text('Мой выбор', 670, 538, 28, grey, { weight: 400, max: 300 });
+  const [line1, line2] = party.name.length > 16 ? twoLines(party.name) : [party.name, '']; // длинное название в две строки
+  text(line1, 670, 580, 36, '#000', { max: 300 });
+  text(line2, 670, 620, 36, '#000', { max: 300 });
+  c.drawImage(logo, 555, 662, 92, 100);
+  text('Итог', 670, 699, 28, grey, { weight: 400, max: 300 });
+  text('расстрел', 670, 745, 44, red, { max: 300 });
+
+  text('Я против расстрела,', 110, 910, 100, '#000', { max: 860 });
+  text('поэтому иду', 110, 1020, 86, red, { max: 860 });
+  text('на расстрел', 110, 1118, 86, red, { max: 860 });
+
+  // Низ: куда идти за своей карточкой
+  rect('#006a8c', 0, 1215, 1080, 135);
+  text('А вас кто поведёт на расстрел?', 60, 1264, 30, '#dff1f8', { weight: 400, max: 960 });
+  text(SITE.replace(/^https:\/\/|\/$/g, ''), 60, 1322, 52, '#fff', { max: 960 });
+
+  return new Promise((ok, fail) => canvas.toBlob((blob) => (blob ? ok(blob) : fail()), 'image/png'));
+}

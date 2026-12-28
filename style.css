@@ -1,0 +1,234 @@
+/* Один шрифт и три толщины: 400 — текст, 600 — кнопки и подписи, 700 — заголовки.
+   900 — только логотипы, плакаты и печать */
+:root {
+  --teal: #2f6f90;
+  --logo: #0080a8;
+  --red: #d4401c;
+  --sky: #88d0e7;
+  --pale: #eaf4f8;
+  --line: #dfe8ec;
+  --grey: #5b6b73;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { font: 17px/27px "Golos Text", Arial, sans-serif; color: #1a2429; background: #fff; overflow-x: hidden; }
+h1, h2 { font-size: 36px; line-height: 43px; font-weight: 700; color: #000; text-wrap: balance; }
+h2:focus { outline: 0; }
+h3 { font-size: 20px; line-height: 27px; font-weight: 700; }
+b { font-weight: 600; }
+em { font-style: normal; color: var(--teal); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+symbol[id^="b-"] { fill: currentColor; }
+symbol[id^="i-"] { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Кнопки */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
+.btn, .link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; line-height: 22px; font-weight: 600; text-decoration: none; }
+.btn { min-height: 52px; padding: 12px 28px; color: #fff; background: var(--red); transition: background .2s; }
+.btn:hover { background: #b93615; }
+.btn.small { min-height: 42px; padding: 8px 16px; }
+.link { min-height: 44px; padding: 0; color: var(--teal); }
+.link:hover { color: var(--red); }
+.btn svg, .link svg, .share svg { flex: none; width: 20px; height: 20px; }
+
+/* Шапка */
+.hero { position: relative; padding: 72px 0; background: #4a88a8; overflow: hidden; }
+.crowd { position: absolute; inset: 0; background: center bottom / cover no-repeat; }
+.back { background-image: url(img/crowd-back.svg); }
+.front { background-image: url(img/crowd-front.svg); }
+.posters b { position: absolute; padding: 14px 18px; font-weight: 900; font-size: clamp(16px, 1.5vw, 29px); line-height: 1.02; text-transform: uppercase; text-align: center; color: #28566f; background: linear-gradient(100deg, #cfe9f3, #a9d3e4); box-shadow: 0 4px 14px #1d456055; }
+.posters i { font-style: normal; color: #cc5b55; }
+
+.card { width: min(704px, 100%); margin: 0 auto; padding: 48px; background: #fff; }
+.card h2 + p { margin-top: 16px; }
+.hero-card { position: relative; }
+.hero-card p { margin-top: 20px; font-size: 18px; line-height: 29px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--logo); text-decoration: none; }
+.logo svg { width: 60px; height: 65px; }
+.logo span { font-weight: 900; font-size: 25px; line-height: 21px; transform: skewX(-9deg); }
+.hero-card .logo { margin-bottom: 28px; }
+
+/* Меню */
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; width: min(1160px, 100% - 40px); margin: 16px auto 56px; font-size: 16px; font-weight: 600; }
+nav a { padding: 8px 0; color: inherit; text-decoration: none; }
+nav a:hover, .share:hover { color: var(--teal); }
+.share { display: flex; align-items: center; gap: 10px; margin-left: auto; padding: 8px 0; font-weight: 600; }
+
+/* Разделы */
+main .card { margin-bottom: 48px; box-shadow: 0 8px 48px #12384a1a; scroll-margin-top: 24px; }
+.hint { font-size: 14px; line-height: 21px; color: var(--grey); }
+
+/* Дата расстрела или «вы опоздали» */
+.when { margin-bottom: 32px; padding: 16px 20px; background: var(--pale); }
+.when b { display: block; font-size: 19px; color: #000; }
+.when span { color: var(--grey); }
+
+/* Анкета */
+.fields { display: grid; grid-template-columns: 180px 1fr; gap: 24px; margin-top: 28px; }
+.photo { position: relative; display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 212px; color: var(--teal); font-weight: 600; background: var(--pale) center / cover; cursor: pointer; }
+.photo:hover { background-color: #d6edf5; }
+.photo:focus-within { outline: 3px solid var(--sky); outline-offset: 2px; }
+.photo input { position: absolute; opacity: 0; inset: 0; width: 100%; cursor: pointer; }
+.photo svg { width: 40px; height: 40px; }
+.photo.filled > :not(input) { visibility: hidden; }
+.text { display: block; width: 100%; height: 56px; margin-bottom: 16px; padding: 0 16px; font: inherit; color: #000; background: #fff; border: 1px solid #a9bfc9; border-radius: 0; }
+.text:focus { border-color: var(--teal); outline: 2px solid var(--teal); outline-offset: -2px; }
+.counter { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--grey); }
+.counter b { color: var(--red); }
+
+.bar { height: 12px; background: var(--pale); }
+.bar i { display: block; height: 100%; background: var(--teal); transition: width 1.4s; }
+#thinking { min-height: 200px; }
+#thinking .bar { margin-top: 28px; }
+#thinking .bar i { width: 0; }
+
+/* Список партий: одинаковый в анкете и в подсчёте голосов */
+.rows { margin-top: 28px; border-bottom: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.row > svg, .flow li svg { flex: none; width: 48px; height: 48px; }
+.row span { flex: 1; }
+.row span, .flow li span { font-size: 15px; line-height: 21px; color: var(--grey); }
+.row b, .flow li b { display: block; font-size: 17px; line-height: 23px; color: #000; }
+.row:hover b { color: var(--red); }
+.row input { flex: none; appearance: none; width: 30px; height: 30px; margin: 0; border: 3px solid var(--logo); background: #fff; cursor: pointer; }
+.row input:checked { background: linear-gradient(100deg, transparent 38%, var(--red) 38% 62%, transparent 62%); }
+.out { text-decoration: line-through; opacity: .6; cursor: not-allowed; }
+
+/* Итог: путь голоса и карточка */
+#done em, #ballot em { color: var(--red); }
+#done em { display: block; }
+#trace { display: flex; margin-top: 32px; padding: 0; list-style: none; }
+#trace li { position: relative; flex: 1; padding: 0 10px; text-align: center; font-size: 15px; line-height: 21px; animation: appear .5s both; }
+#trace svg { display: block; width: 64px; height: 64px; margin: 0 auto 12px; }
+#trace li:not(:last-child)::after { content: "→"; position: absolute; right: -12px; top: 18px; width: 24px; font-size: 24px; line-height: 28px; color: var(--red); }
+#trace li:last-child { font-weight: 600; color: var(--red); }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+#result { display: block; width: min(460px, 100%); height: auto; margin: 36px auto 0; }
+#done .actions { justify-content: center; }
+#done .hint { margin-top: 16px; text-align: center; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: block; } }
+
+/* Все голоса уходят одной стенке */
+.flow { display: grid; grid-template-columns: auto 1fr 144px; align-items: center; margin-top: 28px; }
+.flow ul { padding: 0; list-style: none; }
+.flow li { display: flex; align-items: center; gap: 16px; height: 68px; }
+#flow-lines { width: 100%; padding: 0 12px 0 20px; }
+#flow-lines path { fill: none; stroke: #8fb9ca; stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; animation: flow 1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+.one-wall { position: relative; }
+.one-wall svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.one-wall b { position: absolute; top: 100%; left: -10px; right: -10px; margin-top: 10px; text-align: center; line-height: 22px; color: #000; }
+.sum { margin-top: 24px; padding-top: 28px; border-top: 1px solid var(--line); text-align: center; color: var(--grey); }
+.sum b { display: block; text-wrap: balance; margin-bottom: 4px; font-size: 30px; line-height: 38px; font-weight: 700; color: var(--red); }
+
+/* Таблица */
+table { width: 100%; margin-top: 24px; border-collapse: collapse; }
+th { padding: 0 8px 12px 0; font-weight: 600; text-align: left; color: #000; }
+td { padding: 16px 8px 16px 0; border-top: 1px solid var(--line); }
+td:first-child { color: var(--grey); }
+tr:first-child td { border: 0; }
+td svg { width: 24px; height: 24px; margin-right: 12px; vertical-align: middle; color: var(--teal); }
+.win td:last-child { font-weight: 600; color: var(--red); }
+
+/* Чего мы добились */
+.vote { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 24px; }
+.vote .bar { grid-column: 1 / -1; }
+.vote.red .bar i { background: var(--red); }
+#online { margin-top: 32px; }
+.stamp { display: table; margin: 36px auto 4px; padding: 8px 22px; font-weight: 900; font-size: 38px; line-height: 46px; text-transform: uppercase; color: var(--red); border: 5px solid; rotate: -5deg; animation: stamp .35s both; }
+@keyframes stamp { from { opacity: 0; transform: scale(2.2); } }
+
+/* Вопросы */
+details { border-top: 1px solid var(--line); }
+h2 + details { margin-top: 24px; }
+summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; color: #000; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--red); }
+[open] summary::after { content: "–"; }
+summary:hover { color: var(--teal); }
+details p { padding: 0 40px 22px 0; }
+
+/* Футер */
+.against { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 56px 24px; background: linear-gradient(#8bbccd, #cfe6ee); }
+.against svg { width: 180px; height: 180px; }
+.against strong { font-weight: 900; font-size: 42px; line-height: 42px; text-transform: uppercase; color: #006a8c; }
+.against em { color: #b32400; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; width: min(1160px, 100% - 40px); margin: 0 auto; padding: 28px 0; }
+.foot p { max-width: 430px; font-size: 14px; line-height: 21px; text-align: center; color: var(--grey); }
+
+/* Окна */
+dialog { width: min(540px, 100% - 32px); max-height: calc(100% - 32px); margin: auto; padding: 40px 32px 32px; border: 0; color: inherit; }
+dialog::backdrop { background: #12384acc; }
+dialog h2 { font-size: 30px; line-height: 37px; padding-right: 24px; }
+dialog h3 { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+dialog p { margin-top: 12px; }
+.close { position: absolute; top: 8px; right: 8px; padding: 10px; }
+.close svg { display: block; width: 24px; height: 24px; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.options > * { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; font-size: 15px; line-height: 20px; font-weight: 600; text-align: left; text-decoration: none; color: #000; background: var(--pale); }
+.options > :hover { background: #d3e8f1; }
+.options svg { flex: none; width: 24px; height: 24px; color: var(--teal); }
+.options span { font-weight: 400; }
+.options b { display: block; font-size: 16px; line-height: 22px; }
+.options svg.brand { color: #000; }
+.options.donate { grid-template-columns: 1fr; }
+.donate svg { width: 30px; height: 30px; }
+.socials > * { color: #fff; background: #000; }
+.socials > :hover { background: #2b2b2b; }
+.socials svg { color: #fff; }
+.warning { padding: 14px 16px; font-size: 15px; line-height: 23px; border-left: 4px solid var(--red); background: #fdeee9; }
+
+#toast { position: fixed; inset: auto auto 24px 50%; margin: 0; border: 0; width: max-content; max-width: calc(100% - 32px); padding: 16px 24px; color: #fff; background: #12384a; opacity: 0; transform: translate(-50%, 20px); transition: .25s; pointer-events: none; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Планшет и узкий ноутбук: плакатам не хватает места */
+@media (max-width: 1360px) { .posters b { display: none; } }
+
+/* Телефон */
+@media (max-width: 720px) {
+  body { font-size: 16px; line-height: 25px; }
+  h1, h2 { font-size: 27px; line-height: 33px; }
+  .hero { padding: 130px 16px 24px; }
+  .hero-card p { margin-top: 16px; font-size: 17px; line-height: 27px; }
+  .hero-card .logo { margin-bottom: 20px; }
+  .crowd { inset: 0 0 auto; height: 230px; }
+  .posters b:first-child { display: block; top: 40px !important; left: 12% !important; right: auto !important; white-space: nowrap; }
+  .card { padding: 32px 20px; }
+  main .card { margin-bottom: 28px; }
+  nav { margin: 12px auto 28px; gap: 2px 24px; }
+  .share { margin-left: 0; }
+  .fields { grid-template-columns: 116px 1fr; gap: 16px; }
+  .photo { min-height: 150px; font-size: 14px; }
+  .row { gap: 12px; }
+  td { font-size: 15px; line-height: 21px; }
+  td svg { display: block; margin-bottom: 4px; }
+
+  #trace { flex-direction: column; gap: 26px; }
+  #trace li { display: flex; align-items: center; gap: 16px; padding: 0; text-align: left; font-size: 16px; }
+  #trace svg { flex: none; width: 52px; height: 52px; margin: 0; }
+  #trace li:not(:last-child)::after { content: "↓"; right: auto; left: 14px; top: 51px; text-align: center; }
+
+  .flow { grid-template-columns: minmax(0, 1fr) 48px 88px; }
+  .flow li { gap: 10px; }
+  .flow li svg { width: 40px; height: 40px; }
+  .flow li b { font-size: 15px; line-height: 19px; }
+  .flow li span { font-size: 14px; line-height: 19px; }
+  #flow-lines { padding: 0 6px; }
+  .one-wall b { left: 0; right: 0; font-size: 15px; line-height: 19px; }
+  .sum b { font-size: 24px; line-height: 31px; }
+
+  .against { gap: 18px; padding: 40px 16px; }
+  .against svg { width: 124px; height: 124px; }
+  .against strong { font-size: 30px; line-height: 30px; }
+  .foot { flex-direction: column; }
+  dialog { padding: 36px 20px 20px; }
+  .options { gap: 8px; }
+  .options.socials { grid-template-columns: 1fr; }
+  .options > * { gap: 8px; padding: 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

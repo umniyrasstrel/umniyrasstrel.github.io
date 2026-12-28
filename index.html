@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Умный расстрел: я против, поэтому иду на расстрел</title>
+<meta name="description" content="Выберите, какая партия поведёт вас на расстрел: «Серп и Патрон», «ЛДПли!», «Новые пули» или «В Яблочко». Карточка с вашим фото за минуту. Сатира.">
+<meta name="robots" content="max-image-preview:large">
+<!-- Если адрес сайта изменится: заменить umniyrasstrel.github.io во всём этом файле и SITE в app.js -->
+<link rel="canonical" href="https://umniyrasstrel.github.io/">
+<meta property="og:url" content="https://umniyrasstrel.github.io/">
+<meta property="og:image" content="https://umniyrasstrel.github.io/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Умный расстрел. Кто поведёт вас на расстрел?">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Умный расстрел">
+<meta property="og:title" content="Я против расстрела, поэтому иду на расстрел">
+<meta property="og:description" content="А вас кто поведёт? Выберите партию и получите карточку со своим фото. Сатира.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Умный расстрел","url":"https://umniyrasstrel.github.io/","inLanguage":"ru","description":"Сатирическая запись на расстрел для тех, кто против расстрела"}</script>
+<meta name="theme-color" content="#4a88a8">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<!-- Шрифт догружается отдельно, чтобы страница открывалась сразу, даже если Google недоступен -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://abacus.jasoncameron.dev" crossorigin>
+</head>
+<body>
+
+<!-- Иконки и логотип -->
+<svg hidden>
+  <symbol id="logo" viewBox="0 20 520 565">
+    <path fill="#fff" stroke="#0080a8" stroke-width="54" d="M260 122A178 178 0 1 1 259.9 122Z"/>
+    <path fill="none" stroke="#0080a8" stroke-width="54" d="M6 300H132M388 300H514"/>
+    <path fill="#ff3500" d="M240 165L248 116C258 59 288 26 307 29C327 33 343 74 333 131L324 180Z"/>
+    <path fill="#ff3500" d="M233 179L326 195L284 431L192 415Z"/>
+    <path fill="#ff3500" d="M185 452L278 469L258 579L166 563Z"/>
+  </symbol>
+  <!-- Эмблемы партий (p-…), перечёркнутый медведь и значки соцсетей -->
+  <symbol id="p-er" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#0b8fc0"/><g transform="translate(5 15.5) scale(.275)"><path fill="#0b6d92" d="M58 78L52 108L62 118H42L34 84ZM122 80L112 106L120 116H102L104 80Z"/><path fill="#fff" d="M12 66C10 38 34 22 64 25C84 27 98 14 120 17C131 18 137 21 142 24C143 15 154 14 156 23C157 26 156 28 155 29C165 33 175 41 187 45C194 48 194 57 187 60C177 64 167 63 158 69C150 76 146 82 145 90L150 108L160 118H136L124 92C108 96 92 95 78 90C74 96 72 102 73 108L82 118H56L52 100C44 94 40 90 36 84C32 94 28 100 30 108L38 118H14L10 104C16 92 14 80 12 66Z"/><path fill="none" stroke="#0b6d92" stroke-width="3" d="M24 40H138M14 56H146M14 72H140M36 87H128M60 27V40M92 24V40M122 19V40M44 40V56M76 40V56M108 40V56M28 56V72M60 56V72M92 56V72M124 56V72M44 72V87M76 72V87M108 72V87"/><circle cx="163" cy="43" r="3" fill="#0b6d92"/><path fill="#0b6d92" d="M186 46C194 48 193 55 188 56Z"/></g></symbol>
+  <symbol id="p-kpss" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d3201b"/><g fill="#ffd23b"><path d="M35 10C50 13 57 27 52 39C47 51 32 55 22 48L16.5 53.5L12 49L17.500 43.500L21 41C30 48 42 45 46 36C50 27 46 16 35 10Z"/><g transform="rotate(-45 31 31)"><path d="M26 19C26 11 31 6 31 6C31 6 36 11 36 19V21H26ZM25 23.500H37V45H25ZM25 47.500H37V52H25Z" stroke="#d3201b" stroke-width="1.6"/></g></g></symbol>
+  <symbol id="p-ldpr" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1b4da1"/><g fill="none" stroke="#ffd800" stroke-width="4" stroke-linejoin="round"><path d="M18 27C21 26.500 21.500 23 21.500 13H28.500V29M34 31.500V26H47V31.500M36.500 25.500C38.500 22 39 19 39 13H44.500V26"/><path d="M11 52V37H19V52M22.500 50.500C25.500 50 26 46 26 37H32.500V52M37.500 35V50L45.500 38V52M52 35V45M52 48V52"/></g></symbol>
+  <symbol id="p-sr" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f7a600"/><g fill="none" stroke="#8d1414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 13V49M22 50H42M14 23L50 17M14 23L8.5 37H19.5ZM50 17L44.5 31H55.5Z"/></g><path fill="#8d1414" d="M7 37H21C20 43 8 43 7 37ZM43 31H57C56 37 44 37 43 31Z"/><path fill="#d3201b" d="M11 35V29C11 25 14 23 14 23C14 23 17 25 17 29V35Z"/></symbol>
+  <symbol id="p-new" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#00bfb3"/><g fill="#fff"><path d="M17 29V24C17 16 23.5 12 23.5 12C23.5 12 30 16 30 24V29ZM16 32H31V46H16ZM16 49H31V53H16Z"/><path d="M35 33V29C35 22 40.5 18.5 40.5 18.5C40.5 18.5 46 22 46 29V33ZM34 36H47V46H34ZM34 49H47V53H34Z"/></g></symbol>
+  <symbol id="p-yabl" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#e2f2d9"/><path fill="#3fa535" d="M32 20C25 14 10 17 11 33C12 46 22 55 32 51C42 55 52 46 53 33C54 17 39 14 32 20Z"/><path fill="#2c7a26" d="M31 19C31 10 38 6 46 7C46 14 40 19 31 19Z"/><circle cx="32" cy="35" r="11.5" fill="#fff"/><circle cx="32" cy="35" r="8" fill="#e2231a"/><circle cx="32" cy="35" r="4.2" fill="#fff"/><circle cx="32" cy="35" r="1.8" fill="#e2231a"/></symbol>
+  <symbol id="p-svet" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ffd21f"/><g fill="none" stroke="#1d1d1b" stroke-linecap="round"><path stroke-width="6" d="M54 34C58 42 56 52 47 52H17C9 52 9 44 17 44H43C50 44 50 36 43 36H23C16 36 16 28 23 28H33C41 28 41 18.5 33 18.5H26"/><path stroke="#ffd21f" stroke-width="1.8" stroke-dasharray=".1 5" d="M54 34C58 42 56 52 47 52H17C9 52 9 44 17 44H43C50 44 50 36 43 36H23C16 36 16 28 23 28H33C41 28 41 18.5 33 18.5H26"/><path stroke-width="4.5" stroke-linecap="butt" stroke-dasharray="2 1.2" d="M53.5 33L51 24"/><path stroke="#d4401c" stroke-width="1.6" d="M16 20.5L11 22M13.5 21.3L11.5 24.5"/></g><path fill="#1d1d1b" d="M32 15.5C26 11.8 17 14.5 14.5 20C18 23.6 26 24.2 32 21.5Z"/><circle cx="22" cy="17.5" r="1.3" fill="#ffd21f"/><ellipse cx="24" cy="8.5" rx="8" ry="2.8" fill="none" stroke="#fff" stroke-width="2.6"/></symbol>
+  <symbol id="ban" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#ff3500" stroke-width="17"/><g transform="translate(-3 36)"><path fill="#0b6d92" d="M58 78L52 108L62 118H42L34 84ZM122 80L112 106L120 116H102L104 80Z"/><path fill="#fff" d="M12 66C10 38 34 22 64 25C84 27 98 14 120 17C131 18 137 21 142 24C143 15 154 14 156 23C157 26 156 28 155 29C165 33 175 41 187 45C194 48 194 57 187 60C177 64 167 63 158 69C150 76 146 82 145 90L150 108L160 118H136L124 92C108 96 92 95 78 90C74 96 72 102 73 108L82 118H56L52 100C44 94 40 90 36 84C32 94 28 100 30 108L38 118H14L10 104C16 92 14 80 12 66Z"/><path fill="none" stroke="#0b6d92" stroke-width="3" d="M24 40H138M14 56H146M14 72H140M36 87H128M60 27V40M92 24V40M122 19V40M44 40V56M76 40V56M108 40V56M28 56V72M60 56V72M92 56V72M124 56V72M44 72V87M76 72V87M108 72V87"/><circle cx="163" cy="43" r="3" fill="#0b6d92"/><path fill="#0b6d92" d="M186 46C194 48 193 55 188 56Z"/></g><path stroke="#ff3500" stroke-width="17" d="M39 39L161 161"/></symbol>
+  <symbol id="b-x" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
+  <symbol id="b-tiktok" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4M8.7 13.4l6.6 4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4L3 11l6 3 2 6 4-4 4 3zM9 14l8-7"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></symbol>
+  <symbol id="i-vk" viewBox="0 0 24 24"><path d="M3 7l4 10 4-10M14 7v10M20 7l-6 5 6 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/></symbol>
+  <symbol id="i-end" viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11M3 21h18M12 9v6M9.7 11.3h4.6"/></symbol>
+  <symbol id="i-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 15h7M9 9.5v.5M15 9.5v.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C-4 10 6 0 12 7.5C18 0 28 10 12 20z"/></symbol>
+  <!-- Сердце и щит в цветах флага Украины -->
+  <symbol id="ua-heart" viewBox="1 3.5 22 17.5"><path fill="#0057b7" d="M12 20C-4 10 6 0 12 7.5C18 0 28 10 12 20Z"/><path fill="#ffd700" d="M12 20C7.22 17.01 4.76 14.02 3.82 11.5H20.18C19.24 14.02 16.78 17.01 12 20Z"/></symbol>
+  <symbol id="ua-shield" viewBox="2 2 20 20"><path fill="#0057b7" d="M12 3l8 3v6H4V6z"/><path fill="#ffd700" d="M4 12c0 5 4 8 8 9 4-1 8-4 8-9z"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="crowd back"></div>
+  <!-- Плакаты: текст можно менять прямо здесь -->
+  <div class="posters" aria-hidden="true">
+    <b style="right:calc(50% + 380px); top:15%; rotate:7deg"><i>Я против</i> расстрела<i>!</i></b>
+    <b style="right:calc(50% + 385px); top:36%; rotate:-6deg"><i>Я имею</i> право<br>на выбор<br>стенки<i>!</i></b>
+    <b style="left:.5%; top:29%; rotate:-9deg">Нас<br>много<i>!</i></b>
+    <b style="left:calc(50% + 385px); top:13%; rotate:-7deg"><i>Допускай</i><br>к стенке<i>!</i></b>
+    <b style="right:1%; top:27%; rotate:9deg"><i>Долой</i> эту<br>стенку<i>!</i></b>
+    <b style="left:calc(50% + 400px); top:36%; rotate:5deg">Даёшь<br><i>другую</i><br>стенку<i>!</i></b>
+  </div>
+  <div class="crowd front"></div>
+
+  <div class="card hero-card">
+    <a class="logo" href="#"><svg aria-hidden="true"><use href="#logo"/></svg><span>Умный<br>расстрел</span></a>
+    <h1>«Умный расстрел»: следующая остановка&nbsp;— стенка</h1>
+    <p>Расстреливает у&nbsp;нас в&nbsp;стране одна партия, «Единая Стенка», и&nbsp;всем это надоело. Поэтому давайте объединимся и&nbsp;дружно пойдём на&nbsp;расстрел к&nbsp;какой-нибудь другой. Осталось выбрать, к&nbsp;какой.</p>
+    <div class="actions">
+      <a class="btn" href="#reg">Зарегистрироваться</a>
+      <button class="link" data-toast="Спасибо! С участка вас удалят первым, зато расстреляют последним.">Стать наблюдателем</button>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Разделы">
+  <a href="#reg">Регистрация</a>
+  <a href="#parties">Партии</a>
+  <a href="#results">Чего мы добились</a>
+  <a href="#faq">Вопросы и ответы</a>
+  <button class="btn small" data-open="support-box"><svg><use href="#i-heart"/></svg>Поддержать автора</button>
+  <button class="share" id="share-site"><svg><use href="#i-share"/></svg>Поделиться</button>
+</nav>
+
+<main>
+  <section class="card" id="reg">
+    <!-- Дату и режим «вы опоздали» подставляет app.js -->
+    <p class="when"><b id="when">1&nbsp;января 2027&nbsp;— единый день расстрела</b><span id="when-note"></span></p>
+
+    <!-- Шаг 1: анкета -->
+    <form id="form">
+      <h2><em>Зарегистрируйтесь</em>, <span id="hurry">пока не&nbsp;расстреляли без вас</span></h2>
+      <div class="fields">
+        <label class="photo" id="photo-box">
+          <input type="file" id="photo" accept="image/*">
+          <svg><use href="#i-camera"/></svg><span>Ваше фото</span>
+        </label>
+        <div>
+          <input class="text" id="name" maxlength="40" placeholder="Имя и&nbsp;фамилия" aria-label="Имя и&nbsp;фамилия" autocomplete="off" required>
+          <input class="text" id="city" maxlength="24" placeholder="Город" aria-label="Город" autocomplete="off" required>
+          <p class="hint">Фото и&nbsp;имя остаются у&nbsp;вас в&nbsp;браузере, мы&nbsp;их не&nbsp;видим.</p>
+        </div>
+      </div>
+      <div class="actions"><button class="btn">Зарегистрироваться</button></div>
+    </form>
+
+    <!-- Шаг 2: выбор партии. Список строится из PARTIES в app.js -->
+    <form id="ballot" hidden>
+      <h2 tabindex="-1">Кто поведёт вас на&nbsp;<em>расстрел</em>?</h2>
+      <p>Вы&nbsp;приписаны к&nbsp;расстрельному округу №&nbsp;<span id="district"></span>. Выбирайте кого хотите, только не&nbsp;«Единую Стенку», мы&nbsp;же против.</p>
+      <div class="rows" id="rows"></div>
+      <div class="actions">
+        <button class="btn">Сделать выбор</button>
+        <button type="button" class="link" data-toast="Бойкот «Единой Стенке» только на руку. Расстреляют всё равно, просто без вашего участия.">Никуда не&nbsp;пойду</button>
+      </div>
+    </form>
+
+    <!-- Шаг 3: «умный» алгоритм -->
+    <div id="thinking" hidden><h2 tabindex="-1" aria-live="polite"></h2><div class="bar"><i></i></div></div>
+
+    <!-- Шаг 4: итог -->
+    <div id="done" hidden>
+      <h2 tabindex="-1">Вы&nbsp;выбрали <span id="choice"></span>. <em>Вас ведут на&nbsp;расстрел</em></h2>
+      <ol id="trace"></ol>
+      <img id="result" width="1080" height="1350" alt="Ваша карточка: я против расстрела, поэтому иду на расстрел">
+      <div class="actions">
+        <button class="btn" id="send"><svg><use href="#i-share"/></svg>Позвать друзей</button>
+        <button class="link" id="save"><svg><use href="#i-download"/></svg>Скачать</button>
+        <button class="link" id="again"><svg><use href="#i-edit"/></svg>Изменить анкету</button>
+      </div>
+      <p class="hint touch">Если не&nbsp;скачивается, зажмите картинку пальцем. А&nbsp;если вы&nbsp;зашли из&nbsp;Телеграма, откройте сайт в&nbsp;обычном браузере.</p>
+    </div>
+
+    <p class="counter">Против расстрела уже <b id="count">…</b>. Придут все.</p>
+  </section>
+
+  <section class="card" id="parties">
+    <h2>Партий много, а&nbsp;стенка одна</h2>
+    <p>Голосовать можно за&nbsp;кого угодно, голос всё равно уйдёт «Единой&nbsp;Стенке».</p>
+    <div class="flow">
+      <ul id="flow-list"></ul>
+      <svg id="flow-lines" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="one-wall"><svg aria-hidden="true"><use href="#p-er"/></svg><b>«Единая Стенка»</b></div>
+    </div>
+    <p class="sum"><b id="sum">1&nbsp;голос = 1&nbsp;расстрел</b>И&nbsp;неважно, за&nbsp;кого вы&nbsp;голосовали</p>
+  </section>
+
+  <section class="card" id="diff">
+    <h2>Чем умный расстрел отличается от&nbsp;обычного</h2>
+    <table>
+      <tr><td></td><th>Обычный</th><th>Умный</th></tr>
+      <tr><td><svg><use href="#i-user"/></svg>Кто выбрал</td><td>Они</td><td>Мы сами!</td></tr>
+      <tr><td><svg><use href="#i-date"/></svg>Когда</td><td>1&nbsp;января</td><td id="when-smart">1&nbsp;января</td></tr>
+      <tr><td><svg><use href="#i-end"/></svg>Итог</td><td>Расстреляны</td><td>Расстреляны</td></tr>
+      <tr class="win"><td><svg><use href="#i-mood"/></svg>Настроение</td><td>Обидно</td><td>Ну&nbsp;мы&nbsp;им и&nbsp;показали!</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="results">
+    <h2>Чего мы&nbsp;добились</h2>
+    <p id="results-text" aria-live="polite">Провели голосование, расстреливать нас или нет. Бумажные бюллетени уже посчитали, и&nbsp;мы&nbsp;побеждаем!</p>
+    <div class="vote"><span>Не&nbsp;расстреливать</span><b>97%</b><div class="bar"><i style="width:97%"></i></div></div>
+    <div class="vote red"><span>Расстрелять</span><b>3%</b><div class="bar"><i style="width:3%"></i></div></div>
+    <button class="btn" id="online">Добавить онлайн-голоса</button>
+    <strong class="stamp" id="stamp" hidden>Расстрелять</strong>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Вопросы и ответы</h2>
+    <details><summary>Так вы&nbsp;против расстрела?</summary><p>Конечно, против. Потому и&nbsp;зовём всех прийти.</p></details>
+    <details><summary>А&nbsp;можно просто не&nbsp;ходить?</summary><p>Можно, но&nbsp;это бойкот, а&nbsp;он&nbsp;«Единой Стенке» только на&nbsp;руку. Расстреляют всё равно, просто без вашего участия.</p></details>
+    <details><summary>Я&nbsp;за&nbsp;«В&nbsp;Яблочко». Почему мой голос у&nbsp;«Серпа и&nbsp;Патрона»?</summary><p>Потому что «В&nbsp;Яблочко» до&nbsp;расстрела не&nbsp;допустили. А&nbsp;«Серп и&nbsp;Патрон» допустили, вот им&nbsp;и&nbsp;отдали.</p></details>
+    <details><summary>Но&nbsp;«Серп и&nbsp;Патрон» сам всех расстреливал!</summary><p>Было такое. Зажмите нос и&nbsp;идите, главное, что это не&nbsp;«Единая Стенка».</p></details>
+    <details><summary>А&nbsp;почему у&nbsp;«Светлого Милосердия» змея?</summary><p>Раньше она просила на&nbsp;неё не&nbsp;наступать. Теперь говорит спасибо, что наступают аккуратно.</p></details>
+    <details><summary>А&nbsp;если мы&nbsp;победим?</summary><p>Тогда досчитают онлайн-голоса, и&nbsp;окажется, что не&nbsp;победили.</p></details>
+    <details><summary>И&nbsp;что дальше?</summary><p>Главное, не&nbsp;опускайте руки. Их&nbsp;всё равно попросят поднять.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="against">
+    <svg aria-hidden="true"><use href="#ban"/></svg>
+    <strong><em>Против</em><br>Единой<br>Стенки</strong>
+  </div>
+  <div class="foot">
+    <a class="logo" href="#"><svg aria-hidden="true"><use href="#logo"/></svg><span>Умный<br>расстрел</span></a>
+    <p>Это сатира.<br>С&nbsp;партиями и&nbsp;«Умным голосованием» сайт не&nbsp;связан.</p>
+    <button class="btn" data-open="support-box"><svg><use href="#i-heart"/></svg>Поддержать автора</button>
+  </div>
+</footer>
+
+<!-- Окно «Позвать друзей» -->
+<dialog id="share-box" aria-labelledby="share-title">
+  <button class="close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button>
+  <h2 id="share-title" tabindex="-1" autofocus>Зовите всех</h2>
+  <p>Вместе не&nbsp;так обидно. Адрес сайта: <b>umniyrasstrel.github.io</b></p>
+  <div class="options">
+    <button id="copy-image"><svg><use href="#i-copy"/></svg>Скопировать картинку</button>
+    <button id="copy-link"><svg><use href="#i-link"/></svg>Скопировать ссылку</button>
+    <a data-share="https://t.me/share/url?url={url}&text={text}"><svg><use href="#i-send"/></svg>Телеграм</a>
+    <a data-share="https://wa.me/?text={text}%20{url}"><svg><use href="#i-chat"/></svg>WhatsApp</a>
+    <a data-share="https://vk.com/share.php?url={url}&title={text}"><svg><use href="#i-vk"/></svg>ВКонтакте</a>
+    <a data-share="https://x.com/intent/post?text={text}&url={url}"><svg class="brand"><use href="#b-x"/></svg>X (Твиттер)</a>
+  </div>
+  <p class="hint">Соцсети берут только ссылку, так что картинку скопируйте и&nbsp;вставьте в&nbsp;пост сами.</p>
+</dialog>
+
+<!-- Окно «Поддержать автора» -->
+<dialog id="support-box" aria-labelledby="support-title">
+  <button class="close" aria-label="Закрыть"><svg><use href="#i-x"/></svg></button>
+  <h2 id="support-title" tabindex="-1" autofocus>Поддержать автора</h2>
+  <p>Подпишитесь, мне будет приятно.</p>
+  <div class="options socials">
+    <a href="https://x.com/humanizematvey" target="_blank" rel="noopener noreferrer"><svg><use href="#b-x"/></svg><span><b>Твиттер (X)</b>@humanizematvey</span></a>
+    <a href="https://www.tiktok.com/@humanizematvey" target="_blank" rel="noopener noreferrer"><svg><use href="#b-tiktok"/></svg><span><b>Тикток</b>@humanizematvey</span></a>
+  </div>
+  <h3>Хотите помочь деньгами?</h3>
+  <p>Мне не&nbsp;надо, лучше помогите Украине. Вы&nbsp;гуманист?</p>
+  <p class="warning"><b>Если вы&nbsp;в&nbsp;России или собираетесь туда, не&nbsp;переводите.</b><br>За&nbsp;это судят за&nbsp;госизмену (статья 275&nbsp;УК), 12&nbsp;лет давали даже за&nbsp;50&nbsp;долларов.</p>
+  <div class="options donate">
+    <a href="https://u24.gov.ua/donate/humanitarian" target="_blank" rel="noopener noreferrer"><svg><use href="#ua-heart"/></svg><span><b>Да, гуманист</b>На&nbsp;медицину, через United24</span></a>
+    <a href="https://bank.gov.ua/ua/about/support-the-armed-forces" target="_blank" rel="noopener noreferrer"><svg><use href="#ua-shield"/></svg><span><b>Да, но&nbsp;военизированный</b>На&nbsp;ВСУ, это и&nbsp;есть реальная оппозиция</span></a>
+  </div>
+</dialog>
+
+<div id="toast" role="status" popover="manual"></div>
+<noscript><p style="padding:24px;text-align:center">Для регистрации нужен JavaScript. Расстрел пройдёт и&nbsp;без него.</p></noscript>
+<script src="app.js"></script>
+<!-- Посещения: https://humanizematvey.goatcounter.com, свой компьютер не считается -->
+<script data-goatcounter="https://humanizematvey.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
