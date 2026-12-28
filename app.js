@@ -34,6 +34,23 @@ const store = {
 const plural = (n, one, few, many) => `${format(n)} ${{ one, few }[new Intl.PluralRules('ru').select(n)] || many}`; // 1 голос, 2 голоса, 5 голосов
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 
+// Мягко меняет надпись: новое чуть опускается сверху и проявляется, старое уходит вниз и тает (стили .soft).
+// Поменялось только число — двигаются лишь те цифры, что стали другими. Началась другая фраза — она меняется целиком
+function setText(el, text) {
+  const old = el.textContent;
+  if (text === old) return;
+  const soft = (part, was, kind = '') => `<span class="soft${kind}" data-old="${was}"><span>${part}</span></span>`;
+  const firstWord = (str) => str.match(/^[^\d\s]*/)[0]; // если надпись начинается с числа, будет пусто
+  const whole = firstWord(old) !== firstWord(text);
+  const [was, now] = [old, text].map((str) => str.replace(/\D/g, ''));
+  let i = was.length - now.length; // сверяем с конца: единицы с единицами, десятки с десятками
+  const html = text.replace(/\d[\d:\u00a0]*/g, (number) => `<span class="number">${number.replace(/\d/g, (digit) => {
+    const prev = was[i++] ?? '';
+    return whole || prev === digit ? `<i>${digit}</i>` : soft(digit, prev);
+  })}</span>`);
+  el.innerHTML = whole ? soft(html, old, ' all') : html;
+}
+
 let toastTimer;
 function toast(text) {
   const box = $('toast');
@@ -52,73 +69,42 @@ if (isLive && !navigator.webdriver) addEventListener('load', () => navigator.sen
   + new URLSearchParams({ p: '/', t: document.title, r: document.referrer, s: screen.width, q: location.search })));
 
 // ---------- День расстрела ----------
-// До этого дня идёт обратный отсчёт, после него сайт сам включает режим «вы опоздали» и работает дальше.
-// Посмотреть заранее на своём компьютере: http://localhost:8127/?date=2027-03-15
+// До этого дня идёт обратный отсчёт, после него сайт сам включает режим «вы опоздали» и считает, на сколько.
+// Посмотреть заранее на своём компьютере: http://localhost:8127/?date=2027-03-15, а сам конец отсчёта: ?date=2026-12-31T23:59:50
 const DAY = new Date(2027, 0, 1); // месяцы считаются с нуля: 0 — январь
 const testDate = !isLive && new URLSearchParams(location.search).get('date');
-const now = testDate ? new Date(testDate + 'T12:00') : new Date();
+const shift = testDate ? new Date(testDate.includes('T') ? testDate : testDate + 'T12:00') - Date.now() : 0;
+const now = () => new Date(Date.now() + shift);
 const dateText = (d) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '').replace(' ', ' ');
-const daysLeft = Math.round((DAY - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-const late = daysLeft < 0;
+const timeText = (sec) => { // 281565 → 3 дня 06:12:45
+  const days = Math.floor(sec / 86400);
+  const time = new Date(sec % 86400 * 1000).toISOString().slice(11, 19);
+  return days ? `${plural(days, 'день', 'дня', 'дней')} ${time}` : time;
+};
 
-$('when').textContent = late ? `Вы опоздали на ${plural(-daysLeft, 'день', 'дня', 'дней')}` : `${dateText(DAY)} — единый день расстрела`;
-$('when-note').textContent = late ? `Общий расстрел был ${dateText(DAY)}. Но вы не переживайте, опоздавших тоже расстреливают, в любой день.`
-  : daysLeft ? `До расстрела ${plural(daysLeft, 'день', 'дня', 'дней')}, постарайтесь не опаздывать.` : 'Это уже сегодня. Берите паспорт и подходите.';
-if (late) {
-  $('hurry').textContent = 'место у стенки найдётся';
-  $('when-smart').textContent = 'Когда удобно';
+let late = false;
+function tick() {
+  const left = Math.ceil((DAY - now()) / 1000); // секунд до расстрела, потом число меньше нуля
+  late = left <= -86400; // весь день расстрела ещё не опоздание
+  setText($('when'), late ? `Вы опоздали на ${timeText(-left)}` : `${dateText(DAY)} — единый день расстрела`);
+  setText($('when-note'), late ? `Общий расстрел был ${dateText(DAY)}. Но вы не переживайте, опоздавших тоже расстреливают, в любой день.`
+    : left > 0 ? `До расстрела ${timeText(left)}, постарайтесь не опаздывать.` : 'Это уже сегодня. Берите паспорт и подходите.');
+  if (late) {
+    $('hurry').textContent = 'место у стенки найдётся';
+    $('when-smart').textContent = 'Когда удобно';
+  }
+  setTimeout(tick, 1000 - now() % 1000); // ровно к началу следующей секунды
 }
+tick();
 
 // ---------- Раздел «Партий много, а стенка одна» ----------
 $('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
 const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
-$('flow-lines').innerHTML = `<svg viewBox="0 0 100 ${flowHeight}" height="${flowHeight}" preserveAspectRatio="none">${
-  PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('')}</svg>`;
+$('flow-lines').setAttribute('viewBox', `0 0 100 ${flowHeight}`);
+$('flow-lines').style.height = flowHeight + 'px';
+$('flow-lines').innerHTML = PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('');
 // Линии бегут, только пока их видно, иначе зря греют телефон
 new IntersectionObserver((entries) => $('flow-lines').classList.toggle('on', entries.pop().isIntersecting)).observe($('flow-lines'));
-
-// Кто-то проголосовал: «+1» уезжает по линии от партии к «Единой Стенке»
-function fly(id, plus) {
-  if (!$('flow-lines').classList.contains('on') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const mark = document.createElement('b');
-  mark.textContent = '+' + plus;
-  $('flow-lines').append(mark);
-  const from = 34 + PARTIES.findIndex((p) => p.id === id) * 68;
-  mark.animate({ left: ['0%', '100%'] }, 1400);
-  mark.animate({ top: [from + 'px', flowHeight / 2 + 'px'] }, { duration: 1400, easing: 'cubic-bezier(.55, 0, .45, 1)' }).onfinish = () => { // числа те же, что у кривой линий
-    mark.remove();
-    document.querySelector('.one-wall svg').animate({ transform: ['none', 'scale(1.1)', 'none'] }, 400);
-  };
-}
-
-// ---------- Крутящиеся числа ----------
-// Новая цифра выезжает сверху, старая уходит вниз. Крутятся только те, что поменялись, и только когда их видно
-const screenWatch = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
-  target.visible = isIntersecting;
-  spin(target);
-}));
-function setNumber(el, n, text = String(n)) { // text — вся надпись с этим числом, например «14 голосов»
-  const first = el.n === undefined;
-  Object.assign(el, { n, text });
-  if (first) screenWatch.observe(el); else spin(el);
-}
-function spin(el) {
-  const { n, text, shown } = el; // shown — число, которое человек уже видел
-  if (!el.visible) { el.textContent = text; return; }
-  if (shown === n) return;
-  const old = String(shown || 0);
-  el.innerHTML = text.replace(/\d[\d\s]*/g, (number) => {
-    let place = number.replace(/\D/g, '').length;
-    return number.replace(/\d/g, (digit) => {
-      const from = old[old.length - place--] || 0;
-      const steps = (digit - from + 10) % 10 + (shown === undefined ? 10 : 0); // в первый раз каждая цифра делает лишний оборот
-      const passed = Array.from({ length: steps }, (_, i) => (digit - i + 19) % 10); // что промелькнёт: от новой цифры вниз до старой
-      return steps ? `<span class="roll"><span style="--steps:${steps}" data-passed="${passed.join('\n')}">${digit}</span></span>` : digit;
-    });
-  });
-  el.shown = n;
-  setTimeout(() => { if (el.shown === n) el.textContent = text; }, 2500); // докрутилось, снова обычный текст
-}
 
 // ---------- Счётчик голосов (бесплатный сервис Abacus, видят все) ----------
 // У каждой партии своя цифра, а общая — их сумма, поэтому они всегда сходятся.
@@ -126,7 +112,7 @@ function spin(el) {
 // Добавили партию — сразу проголосуйте за неё: пока голосов нет, её счётчик может занять посторонний.
 const KEY = '/umr-2027-k4x/' + (isLive ? 'live' : 'demo');
 
-async function counter(action, id, tries = 3) { // 'get' — узнать, 'hit' — прибавить 1
+async function counter(action, id, tries = 1) { // 'get' — узнать, 'hit' — прибавить 1
   const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, { cache: 'no-store', signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000) });
   if (res.status === 404) return 0; // за эту партию ещё никто не голосовал
   if (res.status === 429 && tries > 1) { // не больше 30 запросов за 10 секунд с одного адреса, а через один VPN сидят многие
@@ -143,57 +129,27 @@ let totalReady;
 const totalKnown = new Promise((done) => { totalReady = done; });
 const votesText = (n) => plural(n, 'голос', 'голоса', 'голосов');
 
-let totalTimer;
-function showVotes(id, n) {
-  if (n > votes[id]) fly(id, n - votes[id]);
-  votes[id] = Math.max(n, votes[id] || 0); // запоздавший ответ не должен убавить цифру
-  setNumber($('n-' + id), votes[id], votesText(votes[id]));
+function showVotes(fresh) { // fresh — что ответил счётчик: партия → голоса
+  for (const id in fresh) {
+    votes[id] = Math.max(fresh[id], votes[id] || 0); // запоздавший ответ не должен убавить цифру
+    setText($('n-' + id), votesText(votes[id]));
+  }
   if (PARTIES.some((p) => !(p.id in votes))) return;
   total = PARTIES.reduce((sum, p) => sum + votes[p.id], 0);
   totalReady();
-  clearTimeout(totalTimer);
-  totalTimer = setTimeout(() => { // вдруг сейчас ответят и другие партии, тогда прокрутим один раз
-    setNumber($('count'), total, votesText(total));
-    if (total) setNumber($('sum'), total, `${votesText(total)} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`);
-  }, 200);
+  setText($('count'), votesText(total));
+  if (total) setText($('sum'), `${votesText(total)} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`);
 }
-
-// Живой счётчик. Когда открыли сайт или вернулись на вкладку, спрашиваем все партии сразу, а дальше по одной раз в 2 секунды.
-// Полный круг 12 секунд, это 5 запросов за 10 секунд. Сервис разрешает 30 с одного адреса, запас нужен для голосов и для тех, кто сидит через один VPN.
-// Сервис не отвечает — спрашиваем раз в 10 секунд. Цифры далеко от экрана или вкладка спрятана — не спрашиваем вовсе
-const near = new Set(); // разделы с цифрами, до которых почти долистали
-let broken = false, turn = 0, loop = 0, timer;
-async function ask(all) {
-  const me = ++loop;
-  clearTimeout(timer);
-  if (!near.size || document.hidden) return;
-  if (!all) await sending; // голоса важнее, пропускаем их вперёд
-  const list = all ? PARTIES : [PARTIES[turn++ % PARTIES.length]];
-  const answers = await Promise.allSettled(list.map(async ({ id }) => showVotes(id, await counter('get', id))));
-  if (total === null) $('count').textContent = 'столько голосов, что не сосчитать';
-  if (me !== loop) return; // пока ждали ответа, начался новый круг
-  const ok = answers.every((a) => a.status === 'fulfilled');
-  if (ok && broken) vote(); // связь вернулась, досылаем застрявшие голоса
-  broken = !ok;
-  if (ok && total === null) ask(true); else timer = setTimeout(ask, ok ? 2000 : 10000);
-}
-const nearWatch = new IntersectionObserver((entries) => {
-  const already = near.size; // уже спрашиваем
-  entries.forEach((e) => near[e.isIntersecting ? 'add' : 'delete'](e.target));
-  if (!already) ask(total === null);
-}, { rootMargin: '600px' });
-['reg', 'parties'].forEach((id) => nearWatch.observe($(id)));
-document.addEventListener('visibilitychange', () => ask(true));
 
 // Голосовать можно сколько угодно раз, каждый голос прибавляет партии единицу.
-// Пока счётчик не ответил, голос лежит в памяти браузера и уйдёт, когда вернётся связь, или при следующем заходе.
+// Пока счётчик не ответил, голос лежит в памяти браузера, сайт досылает его сам, хоть при следующем заходе.
 const unsent = (store.get('unsent' + KEY) || '').split(' ').filter((id) => PARTIES.some((p) => p.id === id));
 let sending = Promise.resolve();
 async function sendVotes() { // по одному, чтобы голос не ушёл дважды
   while (unsent.length) {
-    const n = await counter('hit', unsent[0]).catch(() => 0);
+    const n = await counter('hit', unsent[0], 3).catch(() => 0);
     if (!n) return;
-    showVotes(unsent.shift(), n);
+    showVotes({ [unsent.shift()]: n });
     store.set('unsent' + KEY, unsent.join(' '));
   }
 }
@@ -202,7 +158,23 @@ function vote(id) {
   store.set('unsent' + KEY, unsent.join(' '));
   return (sending = sending.then(sendVotes));
 }
-vote(); // досылаем то, что не ушло в прошлый раз
+
+// Живой счётчик: раз в 10 секунд спрашиваем сразу все партии, и цифры на сайте меняются разом.
+// Это 6 запросов, а сервис разрешает 30 за 10 секунд с одного адреса. Запас нужен для голосов и для тех, кто сидит через один VPN
+let timer;
+async function refresh() {
+  if (!document.hidden) { // вкладка спрятана — не спрашиваем
+    if (unsent.length) await vote(); // сначала голоса, которые ещё не ушли
+    const fresh = {};
+    await Promise.allSettled(PARTIES.map(async ({ id }) => { fresh[id] = await counter('get', id); }));
+    showVotes(fresh);
+    if (total === null) $('count').textContent = 'столько голосов, что не сосчитать'; // счётчик не ответил
+  }
+  clearTimeout(timer);
+  timer = setTimeout(refresh, 10000);
+}
+refresh();
+document.addEventListener('visibilitychange', refresh); // вернулись на вкладку — сразу свежие цифры
 
 // ---------- Анкета по шагам ----------
 let photo = null;
@@ -417,7 +389,7 @@ function drawCard(party, [logo, badge], face) {
   c.restore();
   const notes = [late && 'расстрел для опоздавших', total && `уже ${votesText(total)} против`].filter(Boolean);
   const top = notes.length > 1 ? 84 : 105; // три строки начинаем повыше
-  text(dateText(late ? now : DAY), 1020, top, 34, dark, { align: 'right' });
+  text(dateText(late ? now() : DAY), 1020, top, 34, dark, { align: 'right' });
   notes.forEach((note, i) => text(note, 1020, top + 45 * (i + 1), 30, dark, { weight: 400, align: 'right' }));
 
   rect('#fff', 60, 215, 960, 965);
