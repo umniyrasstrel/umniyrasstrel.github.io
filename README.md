@@ -81,7 +81,9 @@ python -m http.server 8127
 | Цвета | начало `style.css` |
 | Логотипы и картинки | папка `img` |
 
-Голоса считает [Abacus](https://abacus.jasoncameron.dev): у каждой партии свой счётчик, а общая цифра складывается из них. Голосовать можно сколько угодно раз, а цифры видят все. Заходы на сайт считает [GoatCounter](https://www.goatcounter.com), их вижу только я.
+После каждой отправки на GitHub сайт сам сжимается (`build.mjs`) и выкладывается. Готовая сжатая версия лежит в [релизах](https://github.com/umniyrasstrel/umniyrasstrel.github.io/releases).
+
+Голоса считает [Abacus](https://abacus.jasoncameron.dev): у каждой партии свой счётчик, а общая цифра складывается из них. Голосовать можно сколько угодно раз. Цифры видят все, а кто за кого голосовал, не вижу даже я. Заходы на сайт считает [GoatCounter](https://www.goatcounter.com), их вижу только я.
 
 </details>
 
