@@ -135,7 +135,9 @@ main .card { margin-bottom: 48px; box-shadow: 0 8px 48px #12384a1a; scroll-margi
 .flow { display: grid; grid-template-columns: auto 1fr 144px; align-items: center; margin-top: 28px; }
 .flow ul { padding: 0; list-style: none; }
 .flow li { display: flex; align-items: center; gap: 16px; height: 68px; }
-#flow-lines { width: 100%; padding: 0 12px 0 20px; }
+#flow-lines { position: relative; margin: 0 12px 0 20px; }
+#flow-lines svg { display: block; width: 100%; }
+#flow-lines b { position: absolute; padding: 0 3px; transform: translate(-50%, -50%); color: var(--red); background: #fff; }
 #flow-lines path { fill: none; stroke: #8fb9ca; stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
 #flow-lines.on path { animation: flow 1s steps(24) infinite; } /* 24 кадра в секунду хватает, а телефон греется меньше */
 @keyframes flow { to { stroke-dashoffset: -12; } }
@@ -249,7 +251,7 @@ dialog h2 + p, .options + .hint { margin-top: 16px; }
   .flow li svg { width: 40px; height: 40px; }
   .flow li b { font-size: 15px; line-height: 19px; }
   .flow li span { font-size: 14px; line-height: 19px; }
-  #flow-lines { padding: 0 6px; }
+  #flow-lines { margin: 0 6px; }
   .one-wall b { left: 0; right: 0; font-size: 15px; line-height: 19px; }
   .sum b { font-size: 24px; line-height: 31px; }
 

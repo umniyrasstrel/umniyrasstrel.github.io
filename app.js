@@ -100,11 +100,35 @@ tick();
 // ---------- Раздел «Партий много, а стенка одна» ----------
 $('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
 const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
-$('flow-lines').setAttribute('viewBox', `0 0 100 ${flowHeight}`);
-$('flow-lines').style.height = flowHeight + 'px';
-$('flow-lines').innerHTML = PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('');
+$('flow-lines').innerHTML = `<svg viewBox="0 0 100 ${flowHeight}" height="${flowHeight}" preserveAspectRatio="none">${
+  PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('')}</svg>`;
+
+// Кто-то проголосовал: «+1» летит по линии от партии к «Единой Стенке». Если раздела не видно, ждёт, пока до него долистают
+const waiting = new Map(); // партия → сколько её голосов ещё не улетело
+let flowSeen = false;
+async function fly() {
+  for (const [id, plus] of waiting) {
+    if (!flowSeen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    waiting.delete(id);
+    const mark = document.createElement('b');
+    mark.textContent = '+' + plus;
+    $('flow-lines').append(mark);
+    const from = 34 + PARTIES.findIndex((p) => p.id === id) * 68;
+    mark.animate({ left: ['0%', '100%'] }, 1400);
+    mark.animate({ top: [from + 'px', flowHeight / 2 + 'px'] }, { duration: 1400, easing: 'cubic-bezier(.55, 0, .45, 1)' }).onfinish = () => { // числа те же, что у кривой линий
+      mark.remove();
+      document.querySelector('.one-wall svg').animate({ transform: ['none', 'scale(1.1)', 'none'] }, 400);
+    };
+    await wait(250); // голоса за разные партии летят друг за другом, а не кучей
+  }
+}
 // Линии бегут, только пока их видно, иначе зря греют телефон
-new IntersectionObserver((entries) => $('flow-lines').classList.toggle('on', entries.pop().isIntersecting)).observe($('flow-lines'));
+new IntersectionObserver((entries) => {
+  const { isIntersecting, intersectionRatio } = entries.pop();
+  $('flow-lines').classList.toggle('on', isIntersecting);
+  flowSeen = intersectionRatio >= .6;
+  fly();
+}, { threshold: [0, .6] }).observe($('flow-lines'));
 
 // ---------- Счётчик голосов (бесплатный сервис Abacus, видят все) ----------
 // У каждой партии своя цифра, а общая — их сумма, поэтому они всегда сходятся.
@@ -131,9 +155,11 @@ const votesText = (n) => plural(n, 'голос', 'голоса', 'голосов
 
 function showVotes(fresh) { // fresh — что ответил счётчик: партия → голоса
   for (const id in fresh) {
+    if (fresh[id] > votes[id]) waiting.set(id, (waiting.get(id) || 0) + fresh[id] - votes[id]);
     votes[id] = Math.max(fresh[id], votes[id] || 0); // запоздавший ответ не должен убавить цифру
     setText($('n-' + id), votesText(votes[id]));
   }
+  fly();
   if (PARTIES.some((p) => !(p.id in votes))) return;
   total = PARTIES.reduce((sum, p) => sum + votes[p.id], 0);
   totalReady();
