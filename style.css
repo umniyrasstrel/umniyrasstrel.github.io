@@ -187,8 +187,14 @@ dialog p { margin-top: 12px; }
 .options span { font-weight: 400; }
 .options b { display: block; font-size: 16px; line-height: 22px; }
 .options svg.brand { color: #000; }
-#copy-image[hidden] + * { grid-column: 1 / -1; }
-#share-app { width: 100%; margin-top: 20px; }
+/* Плитки соцсетей по две в ряд. Если их нечётное число, последняя займёт всю строку */
+#share-box .options { display: flex; flex-wrap: wrap; }
+#share-box .options > * { flex: 1 1 calc(50% - 8px); }
+/* Строка со ссылкой: синие линии сверху и снизу */
+#copy-link { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 14px 0; border: solid var(--teal); border-width: 2px 0; text-align: left; }
+#copy-link:hover, #copy-link span, #copy-link svg { color: var(--teal); }
+#copy-link span { margin-left: auto; font-size: 15px; font-weight: 600; }
+#copy-link svg { flex: none; width: 24px; height: 24px; }
 .options.donate { grid-template-columns: 1fr; }
 .donate svg { width: 30px; height: 30px; }
 .socials > * { color: #fff; background: #000; }
@@ -242,6 +248,8 @@ dialog p { margin-top: 12px; }
   dialog { padding: 36px 20px 20px; }
   .options { gap: 8px; }
   .options.socials { grid-template-columns: 1fr; }
+  #copy-link span { display: none; }
+  #copy-link svg { margin-left: auto; }
   .options > * { gap: 8px; padding: 10px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

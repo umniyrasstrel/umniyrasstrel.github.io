@@ -231,8 +231,7 @@ function openShare() {
   document.querySelectorAll('[data-share]').forEach((a) => {
     a.href = a.dataset.share.replace('{url}', encodeURIComponent(SITE)).replace('{text}', encodeURIComponent(shareText));
   });
-  $('share-app').hidden = !isTouch || !navigator.share;
-  $('share-app').querySelector('span').textContent = card ? 'Отправить картинку' : 'Отправить ссылку';
+  $('share-app').hidden = !isTouch || !navigator.share; // «Другие приложения» есть только на телефоне
   $('copy-image').hidden = !card;
   $('share-box').querySelector('.hint').hidden = !card;
   $('share-box').showModal();
