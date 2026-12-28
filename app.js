@@ -65,60 +65,75 @@ if (late) {
   $('when-smart').textContent = 'Когда удобно';
 }
 
-// ---------- Общий счётчик (бесплатный сервис Abacus, видят все) ----------
-// На своём компьютере считает отдельно, чтобы тесты не портили настоящую цифру.
-const KEY = '/umr-2027-k4x/' + (isLocal ? 'demo' : 'live');
-
-async function counter(action, name = '', tries = 3) { // 'get' — узнать, 'hit' — прибавить 1
-  const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}${name && '-' + name}`, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
-  if (res.status === 404) return 0; // ещё никто не записался
-  if (res.status === 429 && tries > 1) { // не больше 30 запросов за 10 секунд с одного адреса, а через один VPN сидят многие
-    await wait(10000);
-    return counter(action, name, tries - 1);
-  }
-  if (!res.ok) throw new Error('Счётчик: ' + res.status);
-  return (await res.json()).value;
-}
-let total = null;
-function showTotal(n) {
-  total = Math.max(n, total || 0);
-  $('count').textContent = plural(total, 'человек', 'человека', 'человек');
-  if (total) $('sum').textContent = `${plural(total, 'голос', 'голоса', 'голосов')} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`;
-}
-const refreshTotal = () => counter('get').then(showTotal).catch(() => { if (total === null) $('count').textContent = 'все'; });
-const showParty = (id, n) => { $('n-' + id).textContent = plural(n, 'голос', 'голоса', 'голосов'); };
-const refreshParty = (id) => counter('get', id).then((n) => showParty(id, n)).catch(() => {});
-refreshTotal();
-setInterval(() => { if (!document.hidden) refreshTotal(); }, 60000);
-
-// Один браузер считается один раз, даже если переделать карточку.
-// Если счётчик не ответил, голос отправится при следующем заходе на сайт.
-async function register(partyId) {
-  const vote = store.get('vote' + KEY) || partyId; // считается только первый выбор
-  if (!vote) return;
-  store.set('vote' + KEY, vote);
-  for (const name of ['', vote]) { // сначала общий счётчик, потом счётчик партии
-    const sent = `sent${KEY}-${name}`;
-    if (store.get(sent)) continue;
-    const n = await counter('hit', name).catch(() => 0);
-    if (!n) continue;
-    store.set(sent, 1);
-    if (name) showParty(name, n); else showTotal(n);
-  }
-}
-
 // ---------- Раздел «Партий много, а стенка одна» ----------
 $('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
 const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
 $('flow-lines').setAttribute('viewBox', `0 0 100 ${flowHeight}`);
 $('flow-lines').style.height = flowHeight + 'px';
 $('flow-lines').innerHTML = PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('');
-new IntersectionObserver((entries, observer) => { // цифры загружаем, только когда до них долистали
-  if (!entries[0].isIntersecting) return;
-  observer.disconnect();
-  PARTIES.forEach((p) => refreshParty(p.id));
-}, { rootMargin: '300px' }).observe($('parties'));
-register(); // досылаем голос, если в прошлый раз не получилось
+// Линии бегут, только пока их видно, иначе зря греют телефон
+new IntersectionObserver((entries) => $('flow-lines').classList.toggle('on', entries.pop().isIntersecting)).observe($('flow-lines'));
+
+// ---------- Счётчик голосов (бесплатный сервис Abacus, видят все) ----------
+// У каждой партии своя цифра, а общая — их сумма, поэтому они всегда сходятся.
+// На своём компьютере считает отдельно, чтобы тесты не портили настоящие цифры.
+const KEY = '/umr-2027-k4x/' + (isLocal ? 'demo' : 'live');
+
+async function counter(action, id, tries = 3) { // 'get' — узнать, 'hit' — прибавить 1
+  const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, { cache: 'no-store', signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000) });
+  if (res.status === 404) return 0; // за эту партию ещё никто не голосовал
+  if (res.status === 429 && tries > 1) { // не больше 30 запросов за 10 секунд с одного адреса, а через один VPN сидят многие
+    await wait(10000);
+    return counter(action, id, tries - 1);
+  }
+  if (!res.ok) throw new Error('Счётчик: ' + res.status);
+  return (await res.json()).value;
+}
+
+const votes = {}; // партия → сколько у неё голосов
+let total = null; // станет числом, когда ответят все партии
+const votesText = (n) => plural(n, 'голос', 'голоса', 'голосов');
+function showVotes(id, n) {
+  votes[id] = Math.max(n, votes[id] || 0); // запоздавший ответ не должен убавить цифру
+  $('n-' + id).textContent = votesText(votes[id]);
+  if (PARTIES.some((p) => !(p.id in votes))) return;
+  total = PARTIES.reduce((sum, p) => sum + votes[p.id], 0);
+  $('count').textContent = votesText(total);
+  if (total) $('sum').textContent = `${votesText(total)} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`;
+}
+
+// Цифры загружаются, когда до них почти долистали, и обновляются раз в минуту, пока они рядом
+let near = false;
+async function refresh() {
+  if (!near || document.hidden) return;
+  await Promise.allSettled(PARTIES.map(async ({ id }) => showVotes(id, await counter('get', id))));
+  if (total === null) $('count').textContent = 'столько голосов, что не сосчитать'; // счётчик не ответил
+}
+new IntersectionObserver((entries) => {
+  near = entries.pop().isIntersecting;
+  if (total === null) refresh();
+}, { rootMargin: '600px' }).observe($('parties'));
+setInterval(refresh, 60000);
+document.addEventListener('visibilitychange', refresh); // вернулись на вкладку — сразу свежие цифры
+
+// Голосовать можно сколько угодно раз, каждый голос прибавляет партии единицу.
+// Пока счётчик не ответил, голос лежит в памяти браузера и уйдёт со следующим голосом или при следующем заходе.
+const unsent = (store.get('unsent' + KEY) || '').split(' ').filter((id) => PARTIES.some((p) => p.id === id));
+let sending = Promise.resolve();
+async function sendVotes() { // по одному, чтобы голос не ушёл дважды
+  while (unsent.length) {
+    const n = await counter('hit', unsent[0]).catch(() => 0);
+    if (!n) return;
+    showVotes(unsent.shift(), n);
+    store.set('unsent' + KEY, unsent.join(' '));
+  }
+}
+function vote(id) {
+  if (id) unsent.push(id);
+  store.set('unsent' + KEY, unsent.join(' '));
+  return (sending = sending.then(sendVotes));
+}
+vote(); // досылаем то, что не ушло в прошлый раз
 
 // ---------- Анкета по шагам ----------
 let photo = null;
@@ -180,7 +195,7 @@ $('ballot').onsubmit = async (e) => {
   step('thinking');
 
   // Сначала счётчик (ждём не дольше 3 секунд), чтобы на картинке была свежая цифра
-  const ready = Promise.race([register(party.id), wait(3000)]).then(() => makeCard(party));
+  const ready = Promise.race([vote(party.id), wait(3000)]).then(() => makeCard(party));
   const texts = steps(party);
   for (const [i, text] of texts.entries()) {
     title.textContent = text;
@@ -302,7 +317,7 @@ function drawCard(party, [logo, badge], face) {
   text('расстрел', 218, 155, 58, '#0080a8', { weight: 900 });
   c.restore();
   text(dateText(late ? now : DAY), 1020, 105, 34, dark, { align: 'right' });
-  const note = late ? 'расстрел для опоздавших' : total ? `нас уже ${format(total)}` : '';
+  const note = late ? 'расстрел для опоздавших' : total ? `уже ${votesText(total)} против` : '';
   text(note, 1020, 150, 30, dark, { weight: 400, align: 'right' });
 
   rect('#fff', 60, 215, 960, 965);
@@ -348,7 +363,7 @@ function drawCard(party, [logo, badge], face) {
   text(line2, 670, 620, 36, '#000', { max: 300 });
   c.drawImage(logo, 555, 662, 92, 100);
   text('Итог', 670, 699, 28, grey, { weight: 400, max: 300 });
-  text('расстрел', 670, 745, 44, red, { max: 300 });
+  text('Расстрел', 670, 745, 44, red, { max: 300 });
 
   text('Я против расстрела,', 110, 910, 100, '#000', { max: 860 });
   text('поэтому иду', 110, 1020, 86, red, { max: 860 });

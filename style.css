@@ -118,7 +118,8 @@ main .card { margin-bottom: 48px; box-shadow: 0 8px 48px #12384a1a; scroll-margi
 .flow ul { padding: 0; list-style: none; }
 .flow li { display: flex; align-items: center; gap: 16px; height: 68px; }
 #flow-lines { width: 100%; padding: 0 12px 0 20px; }
-#flow-lines path { fill: none; stroke: #8fb9ca; stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; animation: flow 1s linear infinite; }
+#flow-lines path { fill: none; stroke: #8fb9ca; stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
+#flow-lines.on path { animation: flow 1s steps(24) infinite; } /* 24 кадра в секунду хватает, а телефон греется меньше */
 @keyframes flow { to { stroke-dashoffset: -12; } }
 .one-wall { position: relative; }
 .one-wall svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
@@ -205,7 +206,7 @@ dialog p { margin-top: 12px; }
   .fields { grid-template-columns: 116px 1fr; gap: 16px; }
   .photo { min-height: 150px; font-size: 14px; }
   .row { gap: 12px; }
-  td { font-size: 15px; line-height: 21px; }
+  td { font-size: min(15px, 4.2vw); line-height: 21px; } /* на самых узких телефонах чуть мельче, иначе таблица не влезает */
   td svg { display: block; margin-bottom: 4px; }
 
   #trace { flex-direction: column; gap: 26px; }

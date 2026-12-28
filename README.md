@@ -81,7 +81,7 @@ python -m http.server 8127
 | Цвета | начало `style.css` |
 | Логотипы и картинки | папка `img` |
 
-Голоса считает [Abacus](https://abacus.jasoncameron.dev): один счётчик общий и ещё по одному у каждой партии, эти цифры видят все. Заходы на сайт считает [GoatCounter](https://www.goatcounter.com), их вижу только я.
+Голоса считает [Abacus](https://abacus.jasoncameron.dev): у каждой партии свой счётчик, а общая цифра складывается из них. Голосовать можно сколько угодно раз, а цифры видят все. Заходы на сайт считает [GoatCounter](https://www.goatcounter.com), их вижу только я.
 
 </details>
 

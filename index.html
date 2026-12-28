@@ -25,8 +25,10 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
-<!-- Шрифт догружается отдельно, чтобы страница открывалась сразу, даже если Google недоступен -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Шрифт догружается отдельно, чтобы страница открывалась сразу, даже если Google недоступен.
+     Сами файлы (кириллица, потом латиница с цифрами) качаются с первой секунды -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/golostext/v7/q5uCsoe9Lv5t7Meb31EcExd8hLxR.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/golostext/v7/q5uCsoe9Lv5t7Meb31EcExN8hA.woff2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://abacus.jasoncameron.dev" crossorigin>
 </head>
@@ -149,12 +151,12 @@
       <div class="actions">
         <button class="btn" id="send"><svg><use href="#i-share"/></svg>Позвать друзей</button>
         <button class="link" id="save"><svg><use href="#i-download"/></svg>Скачать</button>
-        <button class="link" id="again"><svg><use href="#i-edit"/></svg>Изменить анкету</button>
+        <button class="link" id="again"><svg><use href="#i-edit"/></svg>Проголосовать ещё раз</button>
       </div>
       <p class="hint touch">Если не&nbsp;скачивается, зажмите картинку пальцем. А&nbsp;если вы&nbsp;зашли из&nbsp;Телеграма, откройте сайт в&nbsp;обычном браузере.</p>
     </div>
 
-    <p class="counter">Против расстрела уже <b id="count">…</b>. Придут все.</p>
+    <p class="counter">Против расстрела уже <b id="count">…</b>. Учтём&nbsp;каждый.</p>
   </section>
 
   <section class="card" id="parties">
