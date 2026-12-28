@@ -327,7 +327,7 @@ function drawCard(party, [logo, badge], face) {
 
   rect('#fff', 60, 215, 960, 965);
 
-  // Фото в синих тонах
+  // Фото чёрно-белое с лёгкой синевой. Сделать синее или бледнее: поменять .2 (от 0 до 1)
   const [x, y, w, h] = [110, 265, 400, 500];
   rect('#4a88a8', x, y, w, h);
   c.save();
@@ -338,8 +338,9 @@ function drawCard(party, [logo, badge], face) {
     const k = Math.max(w / face.naturalWidth, h / face.naturalHeight);
     const [fw, fh] = [face.naturalWidth * k, face.naturalHeight * k];
     c.drawImage(face, x + (w - fw) / 2, y + (h - fh) * 0.3, fw, fh); // чуть выше центра: там обычно лицо
-    for (const [mode, color] of [['saturation', '#808080'], ['multiply', '#b5e0ef'], ['lighten', '#1d4f6e']]) {
+    for (const [mode, color, power] of [['saturation', '#808080', 1], ['color', '#3b94bd', .2], ['multiply', '#d6edf6', 1]]) {
       c.globalCompositeOperation = mode;
+      c.globalAlpha = power;
       rect(color, x, y, w, h);
     }
   } else {
