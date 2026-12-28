@@ -7,6 +7,9 @@
 @font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url(fonts/golos-latin-full.woff2) format("woff2"); unicode-range: U+00A1-00A6, U+00A8, U+00AA, U+00AC, U+00AE-00AF, U+00B1-00B6, U+00B8-00BA, U+00BC-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+20AC, U+2122, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url(fonts/golos-cyrillic-ext.woff2) format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
 @font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url(fonts/golos-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Запасной Arial с шириной букв как у Golos Text: пока шрифт едет, строки переносятся в тех же местах, и страница потом не прыгает */
+@font-face { font-family: "Golos Arial"; font-weight: 400; size-adjust: 104.5%; src: local("Arial"), local("Liberation Sans"); unicode-range: U+0020-007E, U+00A0-00BB, U+0400-045F, U+2010-2026, U+2116; }
+@font-face { font-family: "Golos Arial"; font-weight: 600 900; size-adjust: 99.4%; src: local("Arial Bold"), local("Liberation Sans Bold"); unicode-range: U+0020-007E, U+00A0-00BB, U+0400-045F, U+2010-2026, U+2116; }
 
 :root {
   --teal: #2f6f90;
@@ -21,7 +24,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body { font: 17px/27px "Golos Text", Arial, sans-serif; color: #1a2429; background: #fff; overflow-x: hidden; }
+body { font: 17px/27px "Golos Text", "Golos Arial", Arial, sans-serif; color: #1a2429; background: #fff; overflow-x: hidden; }
 h1, h2 { font-size: 36px; line-height: 43px; font-weight: 700; color: #000; text-wrap: balance; }
 h2:focus { outline: 0; }
 h3 { font-size: 20px; line-height: 27px; font-weight: 700; }

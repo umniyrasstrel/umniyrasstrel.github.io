@@ -141,7 +141,11 @@ new IntersectionObserver((entries) => {
 const KEY = '/umr-2027-k4x/' + (isLive ? 'live' : 'demo');
 
 async function counter(action, id, tries = 1) { // 'get' — узнать, 'hit' — прибавить 1
-  const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, { cache: 'no-store', signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000) });
+  const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, {
+    cache: 'no-store',
+    priority: action === 'get' ? 'low' : 'auto', // цифры подождут, сначала картинки и шрифт
+    signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000),
+  });
   if (res.status === 404) return 0; // за эту партию ещё никто не голосовал
   if (res.status === 429 && tries > 1) { // запас запросов с этого адреса кончился, вернётся через 10 секунд
     await wait(10000);
