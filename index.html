@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Защита: браузер запускает только код с этого сайта и отправляет данные только счётчику голосов и статистике.
+     Если понадобится картинка или скрипт с другого адреса, его нужно вписать сюда -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src https://abacus.jasoncameron.dev https://humanizematvey.goatcounter.com; base-uri 'none'; form-action 'none'">
 <title>Умный расстрел: я против, поэтому иду на расстрел</title>
 <meta name="description" content="Выберите, какая партия поведёт вас на расстрел: «Серп и Патрон», «ЛДПли!», «Новые пули» или «В Яблочко». Карточка с вашим фото за минуту. Сатира.">
 <meta name="robots" content="max-image-preview:large">
@@ -25,8 +28,9 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
-<!-- Заранее открываем связь с сервером шрифта (подключён в начале style.css) и со счётчиком голосов -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Заранее берём шрифт и открываем связь со счётчиком голосов -->
+<link rel="preload" href="fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://abacus.jasoncameron.dev" crossorigin>
 </head>
 <body>
@@ -248,7 +252,5 @@
 <div id="toast" role="status" popover="manual"></div>
 <noscript><p style="padding:24px;text-align:center">Для регистрации нужен JavaScript. Расстрел пройдёт и&nbsp;без него.</p></noscript>
 <script src="app.js"></script>
-<!-- Посещения: https://humanizematvey.goatcounter.com, свой компьютер не считается -->
-<script data-goatcounter="https://humanizematvey.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

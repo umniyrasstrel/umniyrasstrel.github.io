@@ -45,13 +45,17 @@ function toast(text) {
 }
 document.querySelectorAll('[data-toast]').forEach((el) => { el.onclick = () => toast(el.dataset.toast); });
 
-const isLocal = ['', 'localhost', '127.0.0.1'].includes(location.hostname); // сайт открыт на своём компьютере
+const isLive = location.href.startsWith(SITE); // настоящий сайт, а не копия на своём компьютере или по чужому адресу
+
+// Заходы считает GoatCounter, их видит только автор. Роботы и копии сайта не считаются
+if (isLive && !navigator.webdriver) addEventListener('load', () => navigator.sendBeacon('https://humanizematvey.goatcounter.com/count?'
+  + new URLSearchParams({ p: '/', t: document.title, r: document.referrer, s: screen.width, q: location.search })));
 
 // ---------- День расстрела ----------
 // До этого дня идёт обратный отсчёт, после него сайт сам включает режим «вы опоздали» и работает дальше.
 // Посмотреть заранее на своём компьютере: http://localhost:8127/?date=2027-03-15
 const DAY = new Date(2027, 0, 1); // месяцы считаются с нуля: 0 — январь
-const testDate = isLocal && new URLSearchParams(location.search).get('date');
+const testDate = !isLive && new URLSearchParams(location.search).get('date');
 const now = testDate ? new Date(testDate + 'T12:00') : new Date();
 const dateText = (d) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '').replace(' ', ' ');
 const daysLeft = Math.round((DAY - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
@@ -76,8 +80,9 @@ new IntersectionObserver((entries) => $('flow-lines').classList.toggle('on', ent
 
 // ---------- Счётчик голосов (бесплатный сервис Abacus, видят все) ----------
 // У каждой партии своя цифра, а общая — их сумма, поэтому они всегда сходятся.
-// На своём компьютере считает отдельно, чтобы тесты не портили настоящие цифры.
-const KEY = '/umr-2027-k4x/' + (isLocal ? 'demo' : 'live');
+// Копии сайта считают отдельно, чтобы не портить настоящие цифры.
+// Добавили партию — сразу проголосуйте за неё: пока голосов нет, её счётчик может занять посторонний.
+const KEY = '/umr-2027-k4x/' + (isLive ? 'live' : 'demo');
 
 async function counter(action, id, tries = 3) { // 'get' — узнать, 'hit' — прибавить 1
   const res = await fetch(`https://abacus.jasoncameron.dev/${action}${KEY}-${id}`, { cache: 'no-store', signal: AbortSignal.timeout?.(action === 'hit' ? 30000 : 6000) });
