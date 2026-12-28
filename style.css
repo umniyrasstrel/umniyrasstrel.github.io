@@ -87,6 +87,13 @@ main .card { margin-bottom: 48px; box-shadow: 0 8px 48px #12384a1a; scroll-margi
 .counter { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--grey); }
 .counter b { color: var(--red); }
 
+/* Крутящиеся цифры: новая выезжает сверху, прежние (data-passed) уходят вниз */
+#count, #sum, [id^="n-"] { font-variant-numeric: tabular-nums; } /* цифры одной ширины, чтобы строка не дёргалась */
+.roll { display: inline-block; margin: 0 -.2em; padding: 0 .2em; -webkit-mask: var(--edges); mask: var(--edges); --edges: linear-gradient(#0000, #000 20% 80%, #0000); } /* сверху и снизу цифры тают */
+.roll > span { position: relative; display: block; animation: roll calc(.5s + var(--steps) * .07s) cubic-bezier(.3, .7, .2, 1); }
+.roll > span::after { content: attr(data-passed); position: absolute; top: 100%; left: -.2em; right: -.2em; text-align: center; white-space: pre; }
+@keyframes roll { from { transform: translateY(calc(var(--steps) * -100%)); } }
+
 .bar { height: 12px; background: var(--pale); }
 .bar i { display: block; height: 100%; background: var(--teal); transition: width 1.4s; }
 #thinking { min-height: 200px; }
@@ -124,7 +131,9 @@ main .card { margin-bottom: 48px; box-shadow: 0 8px 48px #12384a1a; scroll-margi
 .flow { display: grid; grid-template-columns: auto 1fr 144px; align-items: center; margin-top: 28px; }
 .flow ul { padding: 0; list-style: none; }
 .flow li { display: flex; align-items: center; gap: 16px; height: 68px; }
-#flow-lines { width: 100%; padding: 0 12px 0 20px; }
+#flow-lines { position: relative; margin: 0 12px 0 20px; }
+#flow-lines svg { display: block; width: 100%; }
+#flow-lines b { position: absolute; padding: 0 3px; transform: translate(-50%, -50%); color: var(--red); background: #fff; }
 #flow-lines path { fill: none; stroke: #8fb9ca; stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
 #flow-lines.on path { animation: flow 1s steps(24) infinite; } /* 24 кадра в секунду хватает, а телефон греется меньше */
 @keyframes flow { to { stroke-dashoffset: -12; } }
@@ -173,14 +182,15 @@ details p { padding: 0 40px 22px 0; }
 .github svg { width: 18px; height: 18px; }
 
 /* Окна */
-dialog { width: min(540px, 100% - 32px); max-height: calc(100% - 32px); margin: auto; padding: 40px 32px 32px; border: 0; color: inherit; }
+dialog { width: min(540px, 100% - 32px); max-height: calc(100% - 32px); margin: auto; padding: 40px; border: 0; color: inherit; }
 dialog::backdrop { background: #12384acc; }
 dialog h2 { font-size: 30px; line-height: 37px; padding-right: 24px; }
 dialog h3 { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
 dialog p { margin-top: 12px; }
+dialog h2 + p, .options + .hint { margin-top: 16px; }
 .close { position: absolute; top: 8px; right: 8px; padding: 10px; }
 .close svg { display: block; width: 24px; height: 24px; }
-.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 .options > * { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; font-size: 15px; line-height: 20px; font-weight: 600; text-align: left; text-decoration: none; color: #000; background: var(--pale); }
 .options > :hover { background: #d3e8f1; }
 .options svg { flex: none; width: 24px; height: 24px; color: var(--teal); }
@@ -191,7 +201,7 @@ dialog p { margin-top: 12px; }
 #share-box .options { display: flex; flex-wrap: wrap; }
 #share-box .options > * { flex: 1 1 calc(50% - 8px); }
 /* Строка со ссылкой: синие линии сверху и снизу */
-#copy-link { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 14px 0; border: solid var(--teal); border-width: 2px 0; text-align: left; }
+#copy-link { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 24px; padding: 14px 0; border: solid var(--teal); border-width: 2px 0; text-align: left; }
 #copy-link:hover, #copy-link span, #copy-link svg { color: var(--teal); }
 #copy-link span { margin-left: auto; font-size: 15px; font-weight: 600; }
 #copy-link svg { flex: none; width: 24px; height: 24px; }
@@ -237,7 +247,7 @@ dialog p { margin-top: 12px; }
   .flow li svg { width: 40px; height: 40px; }
   .flow li b { font-size: 15px; line-height: 19px; }
   .flow li span { font-size: 14px; line-height: 19px; }
-  #flow-lines { padding: 0 6px; }
+  #flow-lines { margin: 0 6px; }
   .one-wall b { left: 0; right: 0; font-size: 15px; line-height: 19px; }
   .sum b { font-size: 24px; line-height: 31px; }
 

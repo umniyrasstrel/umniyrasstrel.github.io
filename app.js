@@ -72,11 +72,53 @@ if (late) {
 // ---------- Раздел «Партий много, а стенка одна» ----------
 $('flow-list').innerHTML = PARTIES.map((p) => `<li>${icon('p-' + p.id)}<span><b>${p.name}</b><span id="n-${p.id}">голоса</span></span></li>`).join('');
 const flowHeight = PARTIES.length * 68; // 68 — высота строки списка в style.css
-$('flow-lines').setAttribute('viewBox', `0 0 100 ${flowHeight}`);
-$('flow-lines').style.height = flowHeight + 'px';
-$('flow-lines').innerHTML = PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('');
+$('flow-lines').innerHTML = `<svg viewBox="0 0 100 ${flowHeight}" height="${flowHeight}" preserveAspectRatio="none">${
+  PARTIES.map((p, i) => `<path d="M0 ${34 + i * 68}C55 ${34 + i * 68} 45 ${flowHeight / 2} 100 ${flowHeight / 2}"/>`).join('')}</svg>`;
 // Линии бегут, только пока их видно, иначе зря греют телефон
 new IntersectionObserver((entries) => $('flow-lines').classList.toggle('on', entries.pop().isIntersecting)).observe($('flow-lines'));
+
+// Кто-то проголосовал: «+1» уезжает по линии от партии к «Единой Стенке»
+function fly(id, plus) {
+  if (!$('flow-lines').classList.contains('on') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mark = document.createElement('b');
+  mark.textContent = '+' + plus;
+  $('flow-lines').append(mark);
+  const from = 34 + PARTIES.findIndex((p) => p.id === id) * 68;
+  mark.animate({ left: ['0%', '100%'] }, 1400);
+  mark.animate({ top: [from + 'px', flowHeight / 2 + 'px'] }, { duration: 1400, easing: 'cubic-bezier(.55, 0, .45, 1)' }).onfinish = () => { // числа те же, что у кривой линий
+    mark.remove();
+    document.querySelector('.one-wall svg').animate({ transform: ['none', 'scale(1.1)', 'none'] }, 400);
+  };
+}
+
+// ---------- Крутящиеся числа ----------
+// Новая цифра выезжает сверху, старая уходит вниз. Крутятся только те, что поменялись, и только когда их видно
+const screenWatch = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+  target.visible = isIntersecting;
+  spin(target);
+}));
+function setNumber(el, n, text = String(n)) { // text — вся надпись с этим числом, например «14 голосов»
+  const first = el.n === undefined;
+  Object.assign(el, { n, text });
+  if (first) screenWatch.observe(el); else spin(el);
+}
+function spin(el) {
+  const { n, text, shown } = el; // shown — число, которое человек уже видел
+  if (!el.visible) { el.textContent = text; return; }
+  if (shown === n) return;
+  const old = String(shown || 0);
+  el.innerHTML = text.replace(/\d[\d\s]*/g, (number) => {
+    let place = number.replace(/\D/g, '').length;
+    return number.replace(/\d/g, (digit) => {
+      const from = old[old.length - place--] || 0;
+      const steps = (digit - from + 10) % 10 + (shown === undefined ? 10 : 0); // в первый раз каждая цифра делает лишний оборот
+      const passed = Array.from({ length: steps }, (_, i) => (digit - i + 19) % 10); // что промелькнёт: от новой цифры вниз до старой
+      return steps ? `<span class="roll"><span style="--steps:${steps}" data-passed="${passed.join('\n')}">${digit}</span></span>` : digit;
+    });
+  });
+  el.shown = n;
+  setTimeout(() => { if (el.shown === n) el.textContent = text; }, 2500); // докрутилось, снова обычный текст
+}
 
 // ---------- Счётчик голосов (бесплатный сервис Abacus, видят все) ----------
 // У каждой партии своя цифра, а общая — их сумма, поэтому они всегда сходятся.
@@ -92,37 +134,59 @@ async function counter(action, id, tries = 3) { // 'get' — узнать, 'hit'
     return counter(action, id, tries - 1);
   }
   if (!res.ok) throw new Error('Счётчик: ' + res.status);
-  return (await res.json()).value;
+  return Number((await res.json()).value) || 0;
 }
 
 const votes = {}; // партия → сколько у неё голосов
 let total = null; // станет числом, когда ответят все партии
+let totalReady;
+const totalKnown = new Promise((done) => { totalReady = done; });
 const votesText = (n) => plural(n, 'голос', 'голоса', 'голосов');
+
+let totalTimer;
 function showVotes(id, n) {
+  if (n > votes[id]) fly(id, n - votes[id]);
   votes[id] = Math.max(n, votes[id] || 0); // запоздавший ответ не должен убавить цифру
-  $('n-' + id).textContent = votesText(votes[id]);
+  setNumber($('n-' + id), votes[id], votesText(votes[id]));
   if (PARTIES.some((p) => !(p.id in votes))) return;
   total = PARTIES.reduce((sum, p) => sum + votes[p.id], 0);
-  $('count').textContent = votesText(total);
-  if (total) $('sum').textContent = `${votesText(total)} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`;
+  totalReady();
+  clearTimeout(totalTimer);
+  totalTimer = setTimeout(() => { // вдруг сейчас ответят и другие партии, тогда прокрутим один раз
+    setNumber($('count'), total, votesText(total));
+    if (total) setNumber($('sum'), total, `${votesText(total)} = ${plural(total, 'расстрел', 'расстрела', 'расстрелов')}`);
+  }, 200);
 }
 
-// Цифры загружаются, когда до них почти долистали, и обновляются раз в минуту, пока они рядом
-let near = false;
-async function refresh() {
-  if (!near || document.hidden) return;
-  await Promise.allSettled(PARTIES.map(async ({ id }) => showVotes(id, await counter('get', id))));
-  if (total === null) $('count').textContent = 'столько голосов, что не сосчитать'; // счётчик не ответил
+// Живой счётчик. Когда открыли сайт или вернулись на вкладку, спрашиваем все партии сразу, а дальше по одной раз в 2 секунды.
+// Полный круг 12 секунд, это 5 запросов за 10 секунд. Сервис разрешает 30 с одного адреса, запас нужен для голосов и для тех, кто сидит через один VPN.
+// Сервис не отвечает — спрашиваем раз в 10 секунд. Цифры далеко от экрана или вкладка спрятана — не спрашиваем вовсе
+const near = new Set(); // разделы с цифрами, до которых почти долистали
+let broken = false, turn = 0, loop = 0, timer;
+async function ask(all) {
+  const me = ++loop;
+  clearTimeout(timer);
+  if (!near.size || document.hidden) return;
+  if (!all) await sending; // голоса важнее, пропускаем их вперёд
+  const list = all ? PARTIES : [PARTIES[turn++ % PARTIES.length]];
+  const answers = await Promise.allSettled(list.map(async ({ id }) => showVotes(id, await counter('get', id))));
+  if (total === null) $('count').textContent = 'столько голосов, что не сосчитать';
+  if (me !== loop) return; // пока ждали ответа, начался новый круг
+  const ok = answers.every((a) => a.status === 'fulfilled');
+  if (ok && broken) vote(); // связь вернулась, досылаем застрявшие голоса
+  broken = !ok;
+  if (ok && total === null) ask(true); else timer = setTimeout(ask, ok ? 2000 : 10000);
 }
-new IntersectionObserver((entries) => {
-  near = entries.pop().isIntersecting;
-  if (total === null) refresh();
-}, { rootMargin: '600px' }).observe($('parties'));
-setInterval(refresh, 60000);
-document.addEventListener('visibilitychange', refresh); // вернулись на вкладку — сразу свежие цифры
+const nearWatch = new IntersectionObserver((entries) => {
+  const already = near.size; // уже спрашиваем
+  entries.forEach((e) => near[e.isIntersecting ? 'add' : 'delete'](e.target));
+  if (!already) ask(total === null);
+}, { rootMargin: '600px' });
+['reg', 'parties'].forEach((id) => nearWatch.observe($(id)));
+document.addEventListener('visibilitychange', () => ask(true));
 
 // Голосовать можно сколько угодно раз, каждый голос прибавляет партии единицу.
-// Пока счётчик не ответил, голос лежит в памяти браузера и уйдёт со следующим голосом или при следующем заходе.
+// Пока счётчик не ответил, голос лежит в памяти браузера и уйдёт, когда вернётся связь, или при следующем заходе.
 const unsent = (store.get('unsent' + KEY) || '').split(' ').filter((id) => PARTIES.some((p) => p.id === id));
 let sending = Promise.resolve();
 async function sendVotes() { // по одному, чтобы голос не ушёл дважды
@@ -149,6 +213,14 @@ function step(id) {
   for (const s of ['form', 'ballot', 'thinking', 'done']) $(s).hidden = s !== id;
   $('reg').scrollIntoView();
   $(id).querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
+}
+// Рисует карточку и показывает её. Если счётчик ещё молчит, номер появится, как только он ответит
+async function showCard(party) {
+  const noNumber = total === null;
+  const mine = card = await makeCard(party);
+  if ($('result').src) URL.revokeObjectURL($('result').src);
+  $('result').src = URL.createObjectURL(card);
+  if (noNumber) totalKnown.then(() => { if (card === mine) showCard(party); });
 }
 const loadImage = (src) => new Promise((ok, fail) => {
   const img = new Image();
@@ -199,8 +271,8 @@ $('ballot').onsubmit = async (e) => {
   bar.style.width = 0;
   step('thinking');
 
-  // Сначала счётчик (ждём не дольше 3 секунд), чтобы на картинке была свежая цифра
-  const ready = Promise.race([vote(party.id), wait(3000)]).then(() => makeCard(party));
+  // Сначала счётчик (ждём не дольше 4 секунд), чтобы на картинке была свежая цифра
+  const ready = Promise.race([Promise.all([vote(party.id), totalKnown]), wait(4000)]).then(() => showCard(party));
   const texts = steps(party);
   for (const [i, text] of texts.entries()) {
     title.textContent = text;
@@ -208,9 +280,7 @@ $('ballot').onsubmit = async (e) => {
     bar.style.width = ((i + 1) / texts.length) * 100 + '%';
     await wait(1600);
   }
-  card = await ready;
-  if ($('result').src) URL.revokeObjectURL($('result').src);
-  $('result').src = URL.createObjectURL(card);
+  await ready;
   $('choice').textContent = party.name;
   shareText = `Я за ${party.name}${late ? '. Расстрел вроде уже прошёл, а меня всё равно ведут' : ', но на расстрел всё равно ведут'}. А вас кто поведёт?`;
   $('trace').innerHTML = trace(party).map(([pic, text], i) => `<li style="animation-delay:${i * 0.7}s">${icon(pic)}<span>${text}</span></li>`).join('');
@@ -345,9 +415,10 @@ function drawCard(party, [logo, badge], face) {
   text('Умный', 218, 108, 58, '#0080a8', { weight: 900 });
   text('расстрел', 218, 155, 58, '#0080a8', { weight: 900 });
   c.restore();
-  text(dateText(late ? now : DAY), 1020, 105, 34, dark, { align: 'right' });
-  const note = late ? 'расстрел для опоздавших' : total ? `уже ${votesText(total)} против` : '';
-  text(note, 1020, 150, 30, dark, { weight: 400, align: 'right' });
+  const notes = [late && 'расстрел для опоздавших', total && `уже ${votesText(total)} против`].filter(Boolean);
+  const top = notes.length > 1 ? 84 : 105; // три строки начинаем повыше
+  text(dateText(late ? now : DAY), 1020, top, 34, dark, { align: 'right' });
+  notes.forEach((note, i) => text(note, 1020, top + 45 * (i + 1), 30, dark, { weight: 400, align: 'right' }));
 
   rect('#fff', 60, 215, 960, 965);
 
