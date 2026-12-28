@@ -257,8 +257,11 @@ const districtOf = (city) => [...city.toLowerCase()].reduce((h, ch) => (h * 31 +
 
 setHTML($('rows'), `
   <div class="row out">${icon('p-er')}<span><b>«Единая Стенка»</b>Расстреливают нас уже больше двадцати лет</span></div>
-  ${PARTIES.map((p) => `<label class="row">${icon('p-' + p.id)}<span><b>${p.name}</b>${p.says}</span><input type="radio" name="party" value="${p.id}" required></label>`).join('')}`);
+  ${PARTIES.map((p) => `<label class="row">${icon('p-' + p.id)}<span><b>${p.name}</b> ${p.says}</span><input type="radio" name="party" value="${p.id}" required></label>`).join('')}`);
 document.querySelector('.row.out').onclick = () => toast('За этих нельзя, мы же против!');
+
+// Форму заполнил ИИ-помощник, а кнопку нажал человек: рассказываем помощнику, чем кончилось (WebMCP, подробнее в конце файла)
+const reply = (e, text) => { if (e.agentInvoked) e.respondWith(Promise.resolve(text)); };
 
 $('form').onsubmit = (e) => {
   e.preventDefault();
@@ -268,6 +271,7 @@ $('form').onsubmit = (e) => {
   person = { name, city, district: districtOf(city) };
   $('district').textContent = person.district;
   step('ballot');
+  reply(e, 'Анкета заполнена, открылся выбор партии. Дальше инструмент vote.');
 };
 
 $('ballot').onsubmit = async (e) => {
@@ -280,6 +284,7 @@ $('ballot').onsubmit = async (e) => {
 
   // Сначала счётчик (ждём не дольше 4 секунд), чтобы на картинке была свежая цифра
   const ready = Promise.race([Promise.all([vote(party.id), totalKnown]), wait(4000)]).then(() => showCard(party));
+  reply(e, ready.then(() => `Голос за ${party.name} принят и ушёл «Единой Стенке», как и все остальные. На странице готова карточка.`));
   const texts = steps(party);
   for (const [i, text] of texts.entries()) {
     title.textContent = text;
@@ -486,4 +491,44 @@ function drawCard(party, [logo, badge], face) {
   text(SITE.replace(/^https:\/\/|\/$/g, ''), 60, 1322, 52, '#fff', { max: 960 });
 
   return new Promise((ok, fail) => canvas.toBlob((blob) => (blob ? ok(blob) : fail()), 'image/png'));
+}
+
+// ---------- Для ИИ-помощников в браузере (WebMCP) ----------
+// Помощник может открыть посетителю любой раздел и прочитать его. Анкету и выбор партии он видит по подписям tool… в index.html,
+// заполнить их может, а кнопки нажимает только человек. Если браузер так не умеет, здесь ничего не происходит.
+// Новый раздел на сайте: добавить сюда его название и id
+const SECTIONS = {
+  'Регистрация': 'reg',
+  'Партии и голоса': 'parties',
+  'Чем умный расстрел отличается от обычного': 'diff',
+  'Чего мы добились': 'results',
+  'Вопросы и ответы': 'faq',
+  'Позвать друзей': 'share-box',
+  'Поддержать автора': 'support-box',
+};
+if (document.modelContext) {
+  document.modelContext.registerTool({
+    name: 'open_section',
+    description: 'Открывает посетителю раздел сатирического сайта «Умный расстрел» и возвращает текст этого раздела. Сколько голосов у каждой партии, видно в разделе «Партии и голоса».',
+    inputSchema: {
+      type: 'object',
+      properties: { section: { type: 'string', enum: Object.keys(SECTIONS), description: 'Название раздела' } },
+      required: ['section'],
+    },
+    async execute({ section }) {
+      const el = $(SECTIONS[section]);
+      if (!el) return 'Такого раздела нет. Есть: ' + Object.keys(SECTIONS).join(', ');
+      await Promise.race([totalKnown, wait(4000)]); // чтобы в тексте были свежие цифры
+      document.querySelectorAll('dialog[open]').forEach((box) => box.close());
+      if (el.id === 'share-box') openShare();
+      else if (el.matches('dialog')) el.showModal();
+      else el.scrollIntoView();
+      el.querySelectorAll('details').forEach((answer) => { answer.open = true; }); // посетитель видит то же, что читает помощник
+      return el.innerText;
+    },
+  });
+  // Позвали голосовать раньше анкеты: отменяем, выбор партии ещё спрятан
+  document.modelContext.addEventListener('toolactivated', ({ toolName }) => {
+    if (toolName === 'vote' && $('ballot').hidden) $('ballot').reset();
+  });
 }

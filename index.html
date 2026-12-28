@@ -8,7 +8,10 @@
      trusted-types: вставить HTML в страницу может только функция setHTML из app.js -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src https://abacus.jasoncameron.dev https://humanizematvey.goatcounter.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types site">
 <title>Умный расстрел: я против, поэтому иду на расстрел</title>
-<meta name="description" content="Пародия на «Умное голосование». Какая партия поведёт вас на расстрел 1 января: «Серп и Патрон», «ЛДПли!» или «В Яблочко»? Карточка с вашим фото за минуту.">
+<!-- Для поисковиков. На странице этого не видно, но описание Google и Яндекс показывают под ссылкой в поиске -->
+<meta name="description" content="В «Госрасстреле» очередь, а у нас выбор: какая партия поведёт вас на расстрел 1 января? Пародия на «Умное голосование», карточка с вашим фото за минуту.">
+<meta name="keywords" content="умный расстрел, госрасстрел, гос расстрел, записаться на расстрел, очередь на расстрел, расстрел 1 января, с 1 января всех россиян расстреляют, мем про расстрел, умное голосование, пародия, сатира">
+<meta name="author" content="@humanizematvey">
 <meta name="robots" content="max-image-preview:large">
 <!-- Подтверждение для Google Search Console. Не удалять, и файл google7949f13539737c35.html тоже -->
 <meta name="google-site-verification" content="3pm-3I29dNffgKLp5bFF8WaAUx2tO5qYrjJDOYUgsog">
@@ -25,7 +28,10 @@
 <meta property="og:title" content="Я против расстрела, поэтому иду на расстрел">
 <meta property="og:description" content="А вас кто поведёт? Выберите партию и получите карточку со своим фото. Сатира.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Умный расстрел","alternateName":["Umniy Rasstrel","umniyrasstrel.github.io"],"url":"https://umniyrasstrel.github.io/","inLanguage":"ru","genre":"Сатира","description":"Пародия на «Умное голосование»: выбираете, какая партия поведёт вас на расстрел 1 января, и получаете карточку со своим фото","image":"https://umniyrasstrel.github.io/img/og.png","author":{"@type":"Person","name":"humanizematvey","sameAs":["https://x.com/humanizematvey","https://www.tiktok.com/@humanizematvey"]}}</script>
+<meta name="twitter:site" content="@humanizematvey">
+<meta name="twitter:creator" content="@humanizematvey">
+<!-- То же для машин (schema.org): о чём сайт и кто автор. about — темы, а не наши названия -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Умный расстрел","alternateName":["Umniy Rasstrel","umniyrasstrel.github.io"],"url":"https://umniyrasstrel.github.io/","inLanguage":"ru","genre":"Сатира","description":"Пародия на «Умное голосование»: выбираете, какая партия поведёт вас на расстрел 1 января, и получаете карточку со своим фото","image":"https://umniyrasstrel.github.io/img/og.png","keywords":"умный расстрел, госрасстрел, гос расстрел, записаться на расстрел, очередь на расстрел, расстрел 1 января, с 1 января всех россиян расстреляют, мем про расстрел, умное голосование, пародия, сатира","about":[{"@type":"Thing","name":"Умное голосование","description":"Проект, над которым смеётся сайт","sameAs":"https://ru.wikipedia.org/wiki/Умное_голосование"},{"@type":"Thing","name":"Госрасстрел","description":"Мем декабря 2026 года и отдельный сайт другого автора","sameAs":"https://ru.wikipedia.org/wiki/Госрасстрел"}],"author":{"@type":"Person","name":"@humanizematvey","url":"https://x.com/humanizematvey","sameAs":["https://x.com/humanizematvey","https://www.tiktok.com/@humanizematvey"]}}</script>
 <meta name="theme-color" content="#4a88a8">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -120,7 +126,7 @@
     <!-- Дату и режим «вы опоздали» подставляет app.js -->
     <p class="when"><b id="when">1&nbsp;января 2027&nbsp;— единый день расстрела</b><span id="when-note"></span></p>
 
-    <!-- Шаг 1: анкета. Подписи tool… читают ИИ-помощники в браузере: они могут заполнить форму, но кнопку нажимает человек -->
+    <!-- Шаг 1: анкета. Подписи tool… читают ИИ-помощники в браузере (WebMCP): они могут заполнить форму, но кнопку нажимает человек. Разделы для них описаны в конце app.js -->
     <form id="form" toolname="register" tooldescription="Сатира, шаг 1 из 2: шуточная запись на расстрел. Имя и город никуда не отправляются, они нужны для карточки.">
       <h2><em>Зарегистрируйтесь</em>, <span id="hurry">пока не&nbsp;расстреляли без вас</span></h2>
       <div class="fields">
@@ -141,7 +147,7 @@
     <form id="ballot" hidden toolname="vote" tooldescription="Сатира, шаг 2 из 2: выбрать пародийную партию, которая поведёт на расстрел. Открывается после шага 1, в конце сайт рисует карточку.">
       <h2 tabindex="-1">Кто поведёт вас на&nbsp;<em>расстрел</em>?</h2>
       <p>Вы&nbsp;приписаны к&nbsp;расстрельному округу №&nbsp;<span id="district"></span>. Выбирайте кого хотите, только не&nbsp;«Единую Стенку», мы&nbsp;же против.</p>
-      <div class="rows" id="rows"></div>
+      <fieldset class="rows" id="rows" toolparamdescription="За кого голос"></fieldset>
       <div class="actions">
         <button class="btn">Сделать выбор</button>
         <button type="button" class="link" data-toast="Бойкот «Единой Стенке» только на руку. Расстреляют всё равно, просто без вашего участия.">Никуда не&nbsp;пойду</button>
